@@ -126,9 +126,8 @@ const LadderTable = ({
 							</th>
 						))}
 						{roomEditStatus === EditingStatus.NEW ? "" : <th>Room</th>}
-						{matches?.some(round => round.some(room => room.scoresheetId)) && (
-							<th className="hide-print">Room Link</th>
-						)}
+						{matches?.some(round => round.some(room => room.scoresheetId)) &&
+							hideIfPublic(<th className="hide-print">Room Link</th>)}
 					</tr>
 				</thead>
 				<tbody>
@@ -209,21 +208,20 @@ const LadderTable = ({
 									)}
 								</td>
 							)}
-							{matches?.some(round =>
-								round.some(room => room.scoresheetId)
-							) && (
-								<RoomLinkCell
-									ladderId={ladderId}
-									publicLadderId={publicLadderId}
-									divisionIdx={divisionIdx}
-									roomIdx={i}
-									scoreSheetIds={
-										pittings
-											.map(round => round[i].scoresheetId)
-											.filter(Boolean) as string[]
-									}
-								/>
-							)}
+							{matches?.some(round => round.some(room => room.scoresheetId)) &&
+								hideIfPublic(
+									<RoomLinkCell
+										ladderId={ladderId}
+										publicLadderId={publicLadderId}
+										divisionIdx={divisionIdx}
+										roomIdx={i}
+										scoreSheetIds={
+											pittings
+												.map(round => round[i].scoresheetId)
+												.filter(Boolean) as string[]
+										}
+									/>
+								)}
 						</tr>
 					))}
 				</tbody>

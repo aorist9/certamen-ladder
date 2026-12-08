@@ -128,24 +128,24 @@ const DraggableRoomDisplay = ({
 						/>
 					))}
 				</Box>
-				{scoresheetId && codeSheetFlag ? (
-					<Stack spacing={1} sx={{ mt: 1.25 }} className="hide-print">
-						<MuiLink
-							component={Link}
-							to={`/score-sheet?ladder=${query.get("ladder")}&round=${scoresheetId}`}
-							underline="hover"
-						>
-							Score Sheet
-						</MuiLink>
-						{scoresheetOverridden ? (
-							<Chip label="Overridden" size="small" color="warning" />
-						) : (
-							<OverrideScoreSheetButton onYes={overrideScoresheet} />
-						)}
-					</Stack>
-				) : (
-					""
-				)}
+				{scoresheetId && codeSheetFlag
+					? hideIfPublic(
+							<Stack spacing={1} sx={{ mt: 1.25 }} className="hide-print">
+								<MuiLink
+									component={Link}
+									to={`/score-sheet?ladder=${query.get("ladder")}&round=${scoresheetId}`}
+									underline="hover"
+								>
+									Score Sheet
+								</MuiLink>
+								{scoresheetOverridden ? (
+									<Chip label="Overridden" size="small" color="warning" />
+								) : (
+									<OverrideScoreSheetButton onYes={overrideScoresheet} />
+								)}
+							</Stack>
+						)
+					: ""}
 				{codeSheetFlag &&
 					!scoresheetOverridden &&
 					password &&
