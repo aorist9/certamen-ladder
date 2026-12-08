@@ -27,7 +27,8 @@ describe("LadderDisplay", () => {
 	test("should show error message when ladder is not found", () => {
 		mockUseLadder.mockReturnValue({
 			ladder: undefined,
-			updateLadder: jest.fn()
+			updateLadder: jest.fn(),
+			isLadderLoading: false
 		});
 		renderLadderDisplay();
 		expect(

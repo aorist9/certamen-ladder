@@ -148,13 +148,18 @@ export const useLadder = ({
 	publicLadderId?: string | null;
 }) => {
 	const [ladder, setLadder] = useState<Ladder | undefined>();
+	const [isLadderLoading, setIsLadderLoading] = useState<boolean>(true);
 	const updateLadder = () => {
 		let l;
 		if (ladderId) {
 			l = ladderService.getLadder(ladderId);
 			setLadder(l);
+			setIsLadderLoading(false);
 		} else if (publicLadderId) {
-			ladderService.getPublicLadder(publicLadderId).then(setLadder);
+			ladderService
+				.getPublicLadder(publicLadderId)
+				.then(setLadder)
+				.finally(() => setIsLadderLoading(false));
 		}
 
 		if (l) {
@@ -176,7 +181,7 @@ export const useLadder = ({
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
-	return { ladder, updateLadder };
+	return { ladder, updateLadder, isLadderLoading };
 };
 
 export default ladderService;

@@ -1,5 +1,11 @@
 import React, { useMemo } from "react";
-import { Alert, Box, Button, Paper, Stack, Typography } from "@mui/material";
+import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Paper from "@mui/material/Paper";
+import Skeleton from "@mui/material/Skeleton";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
 import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import ladderService, { useLadder } from "../services/ladderService";
 import { MatchesV2 } from "../types/Matches";
@@ -8,7 +14,7 @@ import DisplayedLadder from "../components/DisplayLadder/DisplayedLadder";
 const LadderDisplay = () => {
 	const ladderId: string | null = useSearchParams()[0].get("ladder");
 	const publicId: string | null = useSearchParams()[0].get("publicId");
-	const { ladder, updateLadder } = useLadder({
+	const { ladder, updateLadder, isLadderLoading } = useLadder({
 		ladderId,
 		publicLadderId: publicId
 	});
@@ -103,6 +109,25 @@ const LadderDisplay = () => {
 					))}
 				</Stack>
 			</Box>
+		);
+	} else if (isLadderLoading) {
+		return (
+			<Skeleton variant="rounded">
+				<Box component="section" sx={{ display: "grid", gap: 2 }}>
+					<Paper
+						elevation={0}
+						sx={{ p: { xs: 3, md: 4 }, bgcolor: "background.paper" }}
+					>
+						<Stack
+							direction={{ xs: "column", sm: "row" }}
+							spacing={2}
+							sx={{ justifyContent: "space-between", alignItems: "flex-start" }}
+						>
+							<Typography variant="h2"></Typography>
+						</Stack>
+					</Paper>
+				</Box>
+			</Skeleton>
 		);
 	} else {
 		return (

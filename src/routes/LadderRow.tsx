@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { EditingStatus } from "../components/DisplayLadder/DisplayedLadder";
 import TeamDisplay from "../components/DisplayLadder/TeamDisplay";
 import { useLadder } from "../services/ladderService";
+import Skeleton from "@mui/material/Skeleton";
 
 const LadderRow = () => {
 	const [query] = useSearchParams();
@@ -11,7 +12,7 @@ const LadderRow = () => {
 		query.get("publicLadderId") || query.get("publicId");
 	const divisionNumber = parseInt(query.get("division") || "", 10);
 	const roomNumber = parseInt(query.get("room") || "", 10);
-	const { ladder } = useLadder({ ladderId, publicLadderId });
+	const { ladder, isLadderLoading } = useLadder({ ladderId, publicLadderId });
 
 	const division = ladder?.divisions?.[divisionNumber];
 
@@ -23,18 +24,27 @@ const LadderRow = () => {
 		roomNumber < roomCount;
 
 	const row = useMemo(
-		() => (hasValidRoom ? division?.matches?.map(round => round[roomNumber]) : []),
+		() =>
+			hasValidRoom ? division?.matches?.map(round => round[roomNumber]) : [],
 		[division, hasValidRoom, roomNumber]
 	);
 
-	const ladderQuery = ladderId ? `ladder=${ladderId}` : publicLadderId ? `publicId=${publicLadderId}` : "";
+	const ladderQuery = ladderId
+		? `ladder=${ladderId}`
+		: publicLadderId
+			? `publicId=${publicLadderId}`
+			: "";
 
 	if (!ladder || !row || division === undefined || !hasValidRoom) {
-		return (
-			<section className="App-page ladder-display">
-				<p>You may have reached this page in error</p>
-			</section>
-		);
+		if (isLadderLoading) {
+			return <Skeleton variant="rounded" width="100%" height={200} />;
+		} else {
+			return (
+				<section className="App-page ladder-display">
+					<p>You may have reached this page in error</p>
+				</section>
+			);
+		}
 	}
 
 	return (
@@ -47,7 +57,12 @@ const LadderRow = () => {
 			</section>
 			<section style={{ marginTop: "1em" }}>
 				<h3>
-					{division.division ?? ""} {division.rooms?.[roomNumber] ? <pre>{division.rooms?.[roomNumber]}</pre> : `Room ${roomNumber + 1}`}
+					{division.division ?? ""}{" "}
+					{division.rooms?.[roomNumber] ? (
+						<pre>{division.rooms?.[roomNumber]}</pre>
+					) : (
+						`Room ${roomNumber + 1}`
+					)}
 				</h3>
 			</section>
 			<table>
@@ -56,7 +71,7 @@ const LadderRow = () => {
 						{division.matches?.map((_, roundIndex) => (
 							<th key={roundIndex}>Round {roundIndex + 1}</th>
 						))}
-            {division.rooms?.[roomNumber] && <th>Room</th>}
+						{division.rooms?.[roomNumber] && <th>Room</th>}
 					</tr>
 				</thead>
 				<tbody>
@@ -76,20 +91,24 @@ const LadderRow = () => {
 									))}
 								</ul>
 								{pitting?.scoresheetId ? (
-                  <section className="score-sheet-link hide-print">
-                    <Link
-                      to={`/score-sheet?ladder=${query.get(
-                        "ladder"
-                      )}&round=${pitting.scoresheetId}`}
-                      className="hide-print"
-                    >
-                      Score Sheet
-                    </Link>
-                  </section>
+									<section className="score-sheet-link hide-print">
+										<Link
+											to={`/score-sheet?ladder=${query.get(
+												"ladder"
+											)}&round=${pitting.scoresheetId}`}
+											className="hide-print"
+										>
+											Score Sheet
+										</Link>
+									</section>
 								) : null}
 							</td>
 						))}
-            {division.rooms?.[roomNumber] && <td><pre>{division.rooms?.[roomNumber]}</pre></td>}
+						{division.rooms?.[roomNumber] && (
+							<td>
+								<pre>{division.rooms?.[roomNumber]}</pre>
+							</td>
+						)}
 					</tr>
 				</tbody>
 			</table>

@@ -12,13 +12,14 @@ import ladderService from "../services/ladderService";
 import scoreSheetService from "../services/scoreSheetService";
 import { EMPTY_QUESTIONS, NOT_A_TEAM } from "../constants";
 import PasswordInput from "../components/ScoreSheet/PasswordInput";
+import { Skeleton, Typography } from "@mui/material";
 
 const RoundContext = createContext<{
 	isEditMode: boolean;
-  ladderName: string | undefined;
+	ladderName: string | undefined;
 	questions: Question[];
-  roomName: string | undefined;
-  roundNumber: number | undefined;
+	roomName: string | undefined;
+	roundNumber: number | undefined;
 	scores: number[];
 	teamOrder: string[];
 	teams: Team[];
@@ -27,18 +28,18 @@ const RoundContext = createContext<{
 	setQuestions: (questions: Question[]) => void;
 	setTeams: (teams: Team[]) => void;
 }>({
-  isEditMode: false,
-  ladderName: undefined,
+	isEditMode: false,
+	ladderName: undefined,
 	questions: [],
-  roomName: undefined,
-  roundNumber: undefined,
+	roomName: undefined,
+	roundNumber: undefined,
 	scores: [],
 	teamOrder: [],
 	teams: [],
 	setIsEditMode: (isEditMode: boolean): void => {},
 	setPassword: () => {},
 	setQuestions: () => {},
-	setTeams: () => {},
+	setTeams: () => {}
 });
 
 export const RoundContextProvider = ({ children }: PropsWithChildren) => {
@@ -56,30 +57,30 @@ export const RoundContextProvider = ({ children }: PropsWithChildren) => {
 		? scoreSheetService.getScoreSheet(roundId)
 		: undefined;
 
-  let initialTeams: Team[] = isDemo
-			? ["Team", "Other Team", "Yet Another Team"].map((team, tIdx) => ({
-					name: team,
-					players: Array(4).fill({ name: "", isCaptain: false }),
-          letter: LETTERS[tIdx]
-			  }))
-			: scoreSheet?.teams || [];
+	let initialTeams: Team[] = isDemo
+		? ["Team", "Other Team", "Yet Another Team"].map((team, tIdx) => ({
+				name: team,
+				players: Array(4).fill({ name: "", isCaptain: false }),
+				letter: LETTERS[tIdx]
+			}))
+		: scoreSheet?.teams || [];
 
-  while (initialTeams?.length < 4) {
-    initialTeams.push(NOT_A_TEAM);
-  }
+	while (initialTeams?.length < 4) {
+		initialTeams.push(NOT_A_TEAM);
+	}
 
 	const [teams, rawSetTeams] = useState(initialTeams);
-  const setTeams = (teams: Team[]) => {
-    const newTeams = Array(4).fill(NOT_A_TEAM);
-    teams.forEach((team, idx) => {
-      if (team.letter) {
-        newTeams[LETTERS.indexOf(team.letter)] = team;
-      } else if (team.name !== NOT_A_TEAM.name) {
-        newTeams[idx] = team;
-      }
-    });
-    rawSetTeams(newTeams);
-  }
+	const setTeams = (teams: Team[]) => {
+		const newTeams = Array(4).fill(NOT_A_TEAM);
+		teams.forEach((team, idx) => {
+			if (team.letter) {
+				newTeams[LETTERS.indexOf(team.letter)] = team;
+			} else if (team.name !== NOT_A_TEAM.name) {
+				newTeams[idx] = team;
+			}
+		});
+		rawSetTeams(newTeams);
+	};
 
 	const [questions, setQuestions] = useState(
 		scoreSheet?.questions || EMPTY_QUESTIONS
@@ -108,31 +109,38 @@ export const RoundContextProvider = ({ children }: PropsWithChildren) => {
 		[roundId, teams, questions, password]
 	);
 
-  const { roomName, roundNumber }: {roomName: string | undefined; roundNumber: number | undefined} = useMemo(() => {
-    if (ladder?.divisions) {
-      for (let i = 0; i < ladder.divisions.length; i++) {
-        if (!ladder.divisions[i].rooms) {
-          continue;
-        }
+	const {
+		roomName,
+		roundNumber
+	}: { roomName: string | undefined; roundNumber: number | undefined } =
+		useMemo(() => {
+			if (ladder?.divisions) {
+				for (let i = 0; i < ladder.divisions.length; i++) {
+					if (!ladder.divisions[i].rooms) {
+						continue;
+					}
 
-        let roundNumber;
-        let index = ladder.divisions[i].matches?.findIndex(match => {
-          let matched = match.findIndex(r => r.scoresheetId === roundId);
-          if (matched !== undefined && matched >= 0) {
-            roundNumber = matched + 1;
-            return true;
-          } else {
-            return false;
-          }
-        });
-        if (index !== undefined && index >= 0) {
-          return { roomName: ladder.divisions[i].rooms?.[index], roundNumber };
-        }
-      }
-    }
+					let roundNumber;
+					let index = ladder.divisions[i].matches?.findIndex(match => {
+						let matched = match.findIndex(r => r.scoresheetId === roundId);
+						if (matched !== undefined && matched >= 0) {
+							roundNumber = matched + 1;
+							return true;
+						} else {
+							return false;
+						}
+					});
+					if (index !== undefined && index >= 0) {
+						return {
+							roomName: ladder.divisions[i].rooms?.[index],
+							roundNumber
+						};
+					}
+				}
+			}
 
-    return { roomName: undefined, roundNumber: undefined };
-  }, [ladder?.divisions, roundId]);
+			return { roomName: undefined, roundNumber: undefined };
+		}, [ladder?.divisions, roundId]);
 
 	const ladderId = ladder?.id;
 	useEffect(() => {
@@ -182,10 +190,10 @@ export const RoundContextProvider = ({ children }: PropsWithChildren) => {
 		return (
 			<RoundContext.Provider
 				value={{
-          ladderName: ladder?.name,
+					ladderName: ladder?.name,
 					questions: round.questions,
-          roomName,
-          roundNumber,
+					roomName,
+					roundNumber,
 					scores: round.scores,
 					setQuestions: (questions: Question[]) => {
 						setQuestions(questions);
@@ -218,7 +226,11 @@ export const RoundContextProvider = ({ children }: PropsWithChildren) => {
 			</RoundContext.Provider>
 		);
 	} else if (loading) {
-		return <p>Loading...</p>;
+		return (
+			<Skeleton variant="rounded">
+				<Typography></Typography>
+			</Skeleton>
+		);
 	} else {
 		return <p>You may have reached this page in error</p>;
 	}

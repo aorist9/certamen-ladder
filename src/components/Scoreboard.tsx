@@ -13,11 +13,13 @@ import calculateScores, {
 	sortScores
 } from "../utils/calculateScores";
 import { Ladder } from "../types/LadderType";
+import Skeleton from "@mui/material/Skeleton";
 
 type ScoreboardProps = {
+	divisionNumber: number;
+	isLadderLoading?: boolean;
 	ladder: Ladder;
 	name?: string;
-	divisionNumber: number;
 };
 
 const Scoreboard = (props: ScoreboardProps) => {
@@ -97,6 +99,12 @@ const Scoreboard = (props: ScoreboardProps) => {
 						</Table>
 					</TableContainer>
 				</Paper>
+			) : props.isLadderLoading ? (
+				<Skeleton variant="rounded">
+					<Paper>
+						<Typography variant="h6" sx={{ mb: 1.5 }}></Typography>
+					</Paper>
+				</Skeleton>
 			) : (
 				<Typography color="text.secondary">
 					You may have reached this page in error

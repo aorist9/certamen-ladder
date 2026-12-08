@@ -8,11 +8,15 @@ import Typography from "@mui/material/Typography";
 import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import Scoreboard from "../components/Scoreboard";
 import { useLadder } from "../services/ladderService";
+import Skeleton from "@mui/material/Skeleton";
 
 const ScoreboardPage = () => {
 	const ladderId: string | null = useSearchParams()[0].get("ladder");
 	const publicId: string | null = useSearchParams()[0].get("publicId");
-	const { ladder } = useLadder({ ladderId, publicLadderId: publicId });
+	const { ladder, isLadderLoading } = useLadder({
+		ladderId,
+		publicLadderId: publicId
+	});
 
 	const header = (
 		<Paper
@@ -50,14 +54,26 @@ const ScoreboardPage = () => {
 					{ladder.divisions.map((d, idx) => (
 						<Grid key={d.division} size={{ xs: 12, lg: 6 }}>
 							<Scoreboard
-								name={d.division}
-								ladder={ladder}
 								divisionNumber={idx}
+								isLadderLoading={isLadderLoading}
+								ladder={ladder}
+								name={d.division}
 							/>
 						</Grid>
 					))}
 				</Grid>
 			</Box>
+		);
+	} else if (isLadderLoading) {
+		return (
+			<Skeleton variant="rounded">
+				<Box component="section" sx={{ display: "grid", gap: 2 }}>
+					<Grid container spacing={2} sx={{ flexWrap: "wrap" }}>
+						<Grid size={{ xs: 12, lg: 6 }}></Grid>
+						<Grid size={{ xs: 12, lg: 6 }}></Grid>
+					</Grid>
+				</Box>
+			</Skeleton>
 		);
 	} else {
 		return (
