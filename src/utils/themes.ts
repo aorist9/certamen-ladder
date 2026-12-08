@@ -11,8 +11,11 @@ const buildTheme = (options: {
 	error?: { main: string; contrastText: string };
 	headerSurface: string;
 	headerText: string;
-}) =>
-	createTheme({
+}) => {
+	const inputBackgroundColor =
+		options.mode === "light" ? "#f8fafc" : "rgba(255,255,255,0.04)";
+
+	return createTheme({
 		palette: {
 			mode: options.mode,
 			primary: {
@@ -48,7 +51,8 @@ const buildTheme = (options: {
 			MuiCssBaseline: {
 				styleOverrides: {
 					textarea: {
-						color: options.textPrimary
+						color: options.textPrimary,
+						backgroundColor: inputBackgroundColor
 					}
 				}
 			},
@@ -110,8 +114,7 @@ const buildTheme = (options: {
 				styleOverrides: {
 					root: {
 						borderRadius: 12,
-						backgroundColor:
-							options.mode === "light" ? "#f8fafc" : "rgba(255,255,255,0.04)"
+						backgroundColor: inputBackgroundColor
 					},
 					input: {
 						color: options.textPrimary
@@ -143,6 +146,7 @@ const buildTheme = (options: {
 			}
 		}
 	});
+};
 
 export const darkTheme = buildTheme({
 	mode: "dark",
