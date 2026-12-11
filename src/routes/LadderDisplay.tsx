@@ -2,14 +2,19 @@ import React, { useMemo } from "react";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import Paper from "@mui/material/Paper";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
 import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import ladderService, { useLadder } from "../services/ladderService";
 import { MatchesV2 } from "../types/Matches";
 import DisplayedLadder from "../components/DisplayLadder/DisplayedLadder";
+import { useViewContext } from "../contexts/ViewContext";
+// @ts-ignore
+import "./LadderDisplay.css";
 
 const LadderDisplay = () => {
 	const ladderId: string | null = useSearchParams()[0].get("ladder");
@@ -18,6 +23,8 @@ const LadderDisplay = () => {
 		ladderId,
 		publicLadderId: publicId
 	});
+
+	const { condensed, setCondensed } = useViewContext();
 
 	const hideIfPublic = (
 		elem: string | JSX.Element | JSX.Element[]
@@ -41,6 +48,20 @@ const LadderDisplay = () => {
 						sx={{ justifyContent: "space-between", alignItems: "flex-start" }}
 					>
 						<Typography variant="h2">{ladder.name}</Typography>
+						{ladderId ? (
+							""
+						) : (
+							<FormControlLabel
+								className="hide-print"
+								control={
+									<Switch
+										checked={condensed}
+										onChange={e => setCondensed(e.target.checked)}
+									/>
+								}
+								label="Show Condensed View"
+							/>
+						)}
 						<Button
 							className="hide-print"
 							component={RouterLink}

@@ -1,58 +1,14 @@
-.ladder-display td {
-	outline: 1px solid black;
-	border-collapse: collapse;
-	padding: 0.5em;
+/* logic for condensed view */
+.condensed .App-header {
+	display: none !important;
+	height: 0 !important;
 }
 
-.multi-ladder-display {
-	display: flex;
-	column-gap: 1em;
-	flex-wrap: wrap;
+.condensed nav.sidebar {
+	display: none !important;
+	width: 0 !important;
 }
 
-.ladder-display .displayed-ladder {
-	break-inside: avoid;
-}
-
-.ladder-display .room-cell {
-	white-space: pre-line;
-	min-width: 5em;
-	padding-left: 1em;
-}
-
-.ladder-display ul {
-	padding-inline-start: 1.2em;
-}
-
-.ladder-display ul li .team-display {
-	display: flex;
-	justify-content: space-between;
-}
-
-.ladder-display ul li input {
-	max-width: 3em;
-}
-
-.password-display {
-	font-size: 0.75rem;
-}
-
-.score-sheet-link {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5em;
-	align-items: center;
-	justify-content: space-between;
-}
-
-@media print {
-	.ladder-display button {
-		display: none;
-	}
-}
-
-@media (prefers-color-scheme: dark) {
-	.ladder-display td {
-		outline: 1px solid #e3ccae;
-	}
+.condensed main {
+	margin-top: 0 !important;
 }

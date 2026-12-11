@@ -24,6 +24,7 @@ import { FeatureFlagsProvider } from "./contexts/featureFlagsContext";
 import { themes } from "./utils/themes";
 // @ts-ignore
 import "./print.css";
+import { ViewContextProvider } from "./contexts/ViewContext";
 
 function App() {
 	const [themeIndex, setThemeIndex] = useState<number>(() => {
@@ -34,6 +35,7 @@ function App() {
 		}
 		return 0;
 	});
+	const [condensed, setCondensed] = useState<boolean>(false);
 	const [showSidebar, setShowSidebar] = useState<boolean>(false);
 	const prefersDarkMode = useMediaQuery("(prefers-color-scheme: dark)");
 
@@ -60,90 +62,97 @@ function App() {
 			<CssBaseline />
 			<HashRouter>
 				<FeatureFlagsProvider>
-					<ErrorBoundary>
-						<Box
-							sx={{
-								display: "flex",
-								minHeight: "100vh",
-								backgroundColor: theme.palette.background.default
-							}}
-						>
-							<AppBar
-								className="App-header"
-								position="fixed"
-								elevation={2}
-								sx={{
-									backgroundColor: theme.palette.background.default,
-									color: theme.palette.mode === "light" ? "#0f172a" : "#f8fafc",
-									zIndex: theme.zIndex.drawer + 1,
-									borderBottom: `1px solid ${theme.palette.divider}`
-								}}
-							>
-								<Toolbar>
-									<IconButton
-										color="inherit"
-										edge="start"
-										onClick={() => setShowSidebar(!showSidebar)}
-										sx={{ mr: 2, display: { md: "none" } }}
-										aria-label="Open navigation drawer"
-									>
-										<MenuIcon />
-									</IconButton>
-									<Typography
-										variant="h6"
-										component="div"
-										sx={{ flexGrow: 1, color: "inherit" }}
-									>
-										Certamen Ladder
-									</Typography>
-									<IconButton
-										color="inherit"
-										onClick={toggleTheme}
-										sx={{
-											color:
-												theme.palette.mode === "light" ? "#0f172a" : "#f8fafc"
-										}}
-										aria-label="Toggle theme"
-									>
-										{theme.palette.mode === "dark" ? (
-											<Brightness7Icon />
-										) : (
-											<Brightness4Icon />
-										)}
-									</IconButton>
-								</Toolbar>
-							</AppBar>
-							<Sidebar
-								setVisible={setShowSidebar}
-								visible={showSidebar}
-								onClose={() => setShowSidebar(false)}
-							/>
+					<ViewContextProvider
+						condensed={condensed}
+						setCondensed={setCondensed}
+					>
+						<ErrorBoundary>
 							<Box
-								component="main"
+								className={condensed ? "condensed" : "full"}
 								sx={{
-									flexGrow: 1,
-									p: { xs: 0, md: 3 },
-									mt: { xs: 7, sm: 8 },
-									backgroundColor: theme.palette.background.paper,
-									minHeight: "100vh"
+									display: "flex",
+									minHeight: "100vh",
+									backgroundColor: theme.palette.background.default
 								}}
-								onClick={() => setShowSidebar(false)}
 							>
-								<ErrorBoundary>
-									<Routes>
-										<Route path="/" element={<Home />} />
-										<Route path="/create" element={<CreateLadder />} />
-										<Route path="/draw" element={<Draw />} />
-										<Route path="/ladder" element={<LadderDisplay />} />
-										<Route path="/ladders" element={<ViewLadders />} />
-										<Route path="/ladder-row" element={<LadderRow />} />
-										<Route path="/scoreboard" element={<ScoreboardPage />} />
-										<Route path="/score-sheet" element={<ScoreSheet />} />
-									</Routes>
-								</ErrorBoundary>
+								<AppBar
+									className="App-header"
+									position="fixed"
+									elevation={2}
+									sx={{
+										backgroundColor: theme.palette.background.default,
+										color:
+											theme.palette.mode === "light" ? "#0f172a" : "#f8fafc",
+										zIndex: theme.zIndex.drawer + 1,
+										borderBottom: `1px solid ${theme.palette.divider}`
+									}}
+								>
+									<Toolbar>
+										<IconButton
+											color="inherit"
+											edge="start"
+											onClick={() => setShowSidebar(!showSidebar)}
+											sx={{ mr: 2, display: { md: "none" } }}
+											aria-label="Open navigation drawer"
+										>
+											<MenuIcon />
+										</IconButton>
+										<Typography
+											variant="h6"
+											component="div"
+											sx={{ flexGrow: 1, color: "inherit" }}
+										>
+											Certamen Ladder
+										</Typography>
+										<IconButton
+											color="inherit"
+											onClick={toggleTheme}
+											sx={{
+												color:
+													theme.palette.mode === "light" ? "#0f172a" : "#f8fafc"
+											}}
+											aria-label="Toggle theme"
+										>
+											{theme.palette.mode === "dark" ? (
+												<Brightness7Icon />
+											) : (
+												<Brightness4Icon />
+											)}
+										</IconButton>
+									</Toolbar>
+								</AppBar>
+								<Sidebar
+									setVisible={setShowSidebar}
+									visible={showSidebar}
+									onClose={() => setShowSidebar(false)}
+								/>
+								<Box
+									component="main"
+									sx={{
+										flexGrow: 1,
+										p: { xs: 0, md: 3 },
+										mt: { xs: 7, sm: 8 },
+										backgroundColor: theme.palette.background.paper,
+										minHeight: "100vh"
+									}}
+									onClick={() => setShowSidebar(false)}
+								>
+									<ErrorBoundary>
+										<Routes>
+											<Route path="/" element={<Home />} />
+											<Route path="/create" element={<CreateLadder />} />
+											<Route path="/draw" element={<Draw />} />
+											<Route path="/ladder" element={<LadderDisplay />} />
+											<Route path="/ladders" element={<ViewLadders />} />
+											<Route path="/ladder-row" element={<LadderRow />} />
+											<Route path="/scoreboard" element={<ScoreboardPage />} />
+											<Route path="/score-sheet" element={<ScoreSheet />} />
+										</Routes>
+									</ErrorBoundary>
+								</Box>
 							</Box>
-						</Box>
-					</ErrorBoundary>
+						</ErrorBoundary>
+					</ViewContextProvider>
 				</FeatureFlagsProvider>
 			</HashRouter>
 		</ThemeProvider>

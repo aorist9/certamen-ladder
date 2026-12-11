@@ -73,6 +73,7 @@ const Sidebar = ({ onClose, setVisible, visible }: SidebarProps) => {
 	return (
 		<Box
 			component="nav"
+			className="sidebar"
 			sx={{ width: { md: drawerWidth }, flexShrink: { md: 0 } }}
 			aria-label="sidebar navigation"
 		>
