@@ -47,7 +47,9 @@ const LadderDisplay = () => {
 						spacing={2}
 						sx={{ justifyContent: "space-between", alignItems: "flex-start" }}
 					>
-						<Typography variant="h2">{ladder.name}</Typography>
+						<Typography variant="h2" className="page-header">
+							{ladder.name}
+						</Typography>
 						{ladderId ? (
 							""
 						) : (

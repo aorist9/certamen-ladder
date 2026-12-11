@@ -83,7 +83,7 @@ const DisplayedLadder = ({
 	if (ladder && pittings && pittings.length) {
 		return (
 			<Box className="displayed-ladder">
-				<Typography variant="h3">
+				<Typography className="ladder-header" variant="h3">
 					{name || ""}
 					{hideIfPublic(
 						<Button
