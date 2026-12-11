@@ -41,7 +41,10 @@ const LadderDisplay = () => {
 			<Box component="section" sx={{ display: "grid", gap: 2 }}>
 				<Paper
 					elevation={0}
-					sx={{ p: { xs: 3, md: 4 }, bgcolor: "background.paper" }}
+					sx={{
+						p: { xs: condensed ? 1 : 3, md: condensed ? 1 : 4 },
+						bgcolor: "background.paper"
+					}}
 				>
 					<Stack
 						direction={{ xs: "column", sm: "row" }}
@@ -108,7 +111,11 @@ const LadderDisplay = () => {
 							</Button>
 						)}
 				</Paper>
-				<Grid className="multi-ladder-display" container spacing={4}>
+				<Grid
+					className="multi-ladder-display"
+					container
+					spacing={condensed ? 1.5 : 4}
+				>
 					{ladder?.divisions?.map((division, idx) => (
 						<Grid
 							key={division.division}

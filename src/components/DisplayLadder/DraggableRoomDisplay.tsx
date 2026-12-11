@@ -12,6 +12,7 @@ import { RoomV2 } from "../../types/Matches";
 import scoreSheetService from "../../services/scoreSheetService";
 import { useFeatureFlags } from "../../contexts/featureFlagsContext";
 import OverrideScoreSheetButton from "./OverrideScoreSheetButton";
+import { useViewContext } from "../../contexts/ViewContext";
 
 type RoomDisplayProps = {
 	editStatus: EditingStatus;
@@ -51,6 +52,7 @@ const DraggableRoomDisplay = ({
 	const [query] = useSearchParams();
 	const canEdit = !query.get("publicId");
 	const [password, setPassword] = useState<string | undefined>();
+	const { condensed } = useViewContext();
 
 	const { scoresheetId, scoresheetOverridden } = pitting;
 	useEffect(() => {
@@ -102,7 +104,7 @@ const DraggableRoomDisplay = ({
 			<Paper
 				variant="outlined"
 				sx={{
-					p: 1.25,
+					p: condensed ? 0.5 : 1.25,
 					bgcolor: "background.paper",
 					borderColor: isDragHovered ? "primary.main" : "divider"
 				}}
