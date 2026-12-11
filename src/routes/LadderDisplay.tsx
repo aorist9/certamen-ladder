@@ -3,6 +3,7 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import FormControlLabel from "@mui/material/FormControlLabel";
+import Grid from "@mui/material/Grid";
 import Paper from "@mui/material/Paper";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
@@ -107,30 +108,35 @@ const LadderDisplay = () => {
 							</Button>
 						)}
 				</Paper>
-				<Stack className="multi-ladder-display" direction="column" spacing={4}>
+				<Grid className="multi-ladder-display" container spacing={4}>
 					{ladder?.divisions?.map((division, idx) => (
-						<DisplayedLadder
-							divisionNumber={idx}
+						<Grid
 							key={division.division}
-							name={division.division}
-							ladder={ladder}
-							updateMatches={(matches: MatchesV2) => {
-								if (ladder?.divisions) {
-									ladder.divisions[idx].matches = matches;
-									ladderService.editLadder(ladder);
-								}
-							}}
-							updateRooms={(rooms: string[]) => {
-								if (ladder?.divisions) {
-									ladder.divisions[idx].rooms = rooms;
-									ladderService.editLadder(ladder);
-								}
-							}}
-							updateLadder={updateLadder}
-							hideIfPublic={hideIfPublic}
-						/>
+							size={{ xs: 12, lg: condensed ? 6 : 12 }}
+						>
+							<DisplayedLadder
+								divisionNumber={idx}
+								key={division.division}
+								name={division.division}
+								ladder={ladder}
+								updateMatches={(matches: MatchesV2) => {
+									if (ladder?.divisions) {
+										ladder.divisions[idx].matches = matches;
+										ladderService.editLadder(ladder);
+									}
+								}}
+								updateRooms={(rooms: string[]) => {
+									if (ladder?.divisions) {
+										ladder.divisions[idx].rooms = rooms;
+										ladderService.editLadder(ladder);
+									}
+								}}
+								updateLadder={updateLadder}
+								hideIfPublic={hideIfPublic}
+							/>
+						</Grid>
 					))}
-				</Stack>
+				</Grid>
 			</Box>
 		);
 	} else if (isLadderLoading) {
