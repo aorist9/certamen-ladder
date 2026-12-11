@@ -3,12 +3,17 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
 import Paper from "@mui/material/Paper";
+import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
 import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import Scoreboard from "../components/Scoreboard";
 import { useLadder } from "../services/ladderService";
-import Skeleton from "@mui/material/Skeleton";
+import { useViewContext } from "../contexts/ViewContext";
+import FormControlLabel from "@mui/material/FormControlLabel";
+// @ts-ignore
+import "./ScoreboardPage.css";
 
 const ScoreboardPage = () => {
 	const ladderId: string | null = useSearchParams()[0].get("ladder");
@@ -17,6 +22,7 @@ const ScoreboardPage = () => {
 		ladderId,
 		publicLadderId: publicId
 	});
+	const { condensed, setCondensed } = useViewContext();
 
 	const header = (
 		<Paper
@@ -31,7 +37,19 @@ const ScoreboardPage = () => {
 					alignItems: "flex-start"
 				}}
 			>
-				<Typography variant="h4">{ladder?.name}</Typography>
+				<Typography variant="h4" className="page-header">
+					{ladder?.name}
+				</Typography>
+				<FormControlLabel
+					className="hide-print"
+					control={
+						<Switch
+							checked={condensed}
+							onChange={e => setCondensed(e.target.checked)}
+						/>
+					}
+					label="Show Condensed View"
+				/>
 				<Button
 					component={RouterLink}
 					to={`/ladder${ladderId ? `?ladder=${ladderId}` : `?publicId=${publicId}`}`}
@@ -50,9 +68,12 @@ const ScoreboardPage = () => {
 		return (
 			<Box component="section" sx={{ display: "grid", gap: 2 }}>
 				{header}
-				<Grid container spacing={2} sx={{ flexWrap: "wrap" }}>
+				<Grid container spacing={condensed ? 1 : 2} sx={{ flexWrap: "wrap" }}>
 					{ladder.divisions.map((d, idx) => (
-						<Grid key={d.division} size={{ xs: 12, lg: 6 }}>
+						<Grid
+							key={d.division}
+							size={{ xs: 12, md: condensed ? 6 : 12, lg: 6 }}
+						>
 							<Scoreboard
 								divisionNumber={idx}
 								isLadderLoading={isLadderLoading}

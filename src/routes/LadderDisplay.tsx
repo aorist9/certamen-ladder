@@ -119,7 +119,7 @@ const LadderDisplay = () => {
 					{ladder?.divisions?.map((division, idx) => (
 						<Grid
 							key={division.division}
-							size={{ xs: 12, lg: condensed ? 6 : 12 }}
+							size={{ xs: 12, md: condensed ? 6 : 12 }}
 						>
 							<DisplayedLadder
 								divisionNumber={idx}

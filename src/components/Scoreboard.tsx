@@ -40,7 +40,11 @@ const Scoreboard = (props: ScoreboardProps) => {
 					sx={{ p: 2, bgcolor: "background.paper", borderColor: "divider" }}
 				>
 					{name ? (
-						<Typography variant="h6" sx={{ mb: 1.5 }}>
+						<Typography
+							variant="h6"
+							className="scoreboard-division-header"
+							sx={{ mb: 1.5 }}
+						>
 							{name}
 						</Typography>
 					) : (

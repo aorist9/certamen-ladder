@@ -1,15 +1,4 @@
-.scoreboard td {
-	outline: 1px solid black;
-	border-collapse: collapse;
-	padding: 0.5em;
-}
-
-.scoreboard th {
-	padding: 0 1em;
-}
-
-@media (prefers-color-scheme: dark) {
-	.scoreboard td {
-		outline: 1px solid #e3ccae;
-	}
+.condensed .scoreboard-division-header {
+	font-size: 1rem !important;
+	margin-bottom: 0 !important;
 }
