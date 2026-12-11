@@ -27,7 +27,10 @@ const ScoreboardPage = () => {
 	const header = (
 		<Paper
 			elevation={0}
-			sx={{ p: { xs: 3, md: 4 }, bgcolor: "background.paper" }}
+			sx={{
+				p: { xs: condensed ? 1 : 3, md: condensed ? 1 : 4 },
+				bgcolor: "background.paper"
+			}}
 		>
 			<Stack
 				direction={{ xs: "column", sm: "row" }}

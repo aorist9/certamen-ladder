@@ -1,4 +1,11 @@
-import { createContext, Dispatch, SetStateAction, useContext } from "react";
+import {
+	createContext,
+	Dispatch,
+	SetStateAction,
+	useContext,
+	useEffect
+} from "react";
+import { useLocation } from "react-router-dom";
 
 interface ViewContextType {
 	condensed: boolean;
@@ -15,6 +22,19 @@ export const ViewContextProvider: React.FC<{
 	condensed: boolean;
 	setCondensed: Dispatch<SetStateAction<boolean>>;
 }> = ({ children, condensed, setCondensed }) => {
+	const location = useLocation();
+
+	useEffect(() => {
+		if (
+			location.pathname !== "/ladder" &&
+			location.pathname !== "/scoreboard"
+		) {
+			setCondensed(false);
+		}
+
+		window.scrollTo({ top: 0, behavior: "smooth" });
+	}, [location.pathname, setCondensed]);
+
 	return (
 		<ViewContext.Provider value={{ condensed, setCondensed }}>
 			{children}
