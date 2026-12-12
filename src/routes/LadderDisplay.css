@@ -24,3 +24,11 @@
 .condensed .room-cell {
 	padding: 0.25rem !important;
 }
+
+.condensed .ladder-team-name {
+	font-size: 0.75rem !important;
+}
+
+.condensed .room-cell {
+	font-size: 0.75rem !important;
+}

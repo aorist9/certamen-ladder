@@ -24,7 +24,11 @@ const TeamDisplay = (props: TeamDisplayProps) => {
 					spacing={1}
 					sx={{ width: "100%", alignItems: "center" }}
 				>
-					<Typography variant="body2" color="text.primary">
+					<Typography
+						variant="body2"
+						className="ladder-team-name"
+						color="text.primary"
+					>
 						{props.team}
 					</Typography>
 					<Box>
@@ -47,7 +51,11 @@ const TeamDisplay = (props: TeamDisplayProps) => {
 					</Box>
 				</Stack>
 			) : (
-				<Typography variant="body2" color="text.primary">
+				<Typography
+					variant="body2"
+					className="ladder-team-name"
+					color="text.primary"
+				>
 					{props.team}
 				</Typography>
 			)}
