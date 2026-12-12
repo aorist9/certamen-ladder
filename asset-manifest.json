@@ -1,15 +1,15 @@
 {
   "files": {
-    "main.css": "https://aorist9.github.io/certamen-ladder/static/css/main.27143d6e.css",
-    "main.js": "https://aorist9.github.io/certamen-ladder/static/js/main.a1f7a455.js",
+    "main.css": "https://aorist9.github.io/certamen-ladder/static/css/main.0623180f.css",
+    "main.js": "https://aorist9.github.io/certamen-ladder/static/js/main.468b55df.js",
     "static/js/787.6df50063.chunk.js": "https://aorist9.github.io/certamen-ladder/static/js/787.6df50063.chunk.js",
     "index.html": "https://aorist9.github.io/certamen-ladder/index.html",
-    "main.27143d6e.css.map": "https://aorist9.github.io/certamen-ladder/static/css/main.27143d6e.css.map",
-    "main.a1f7a455.js.map": "https://aorist9.github.io/certamen-ladder/static/js/main.a1f7a455.js.map",
+    "main.0623180f.css.map": "https://aorist9.github.io/certamen-ladder/static/css/main.0623180f.css.map",
+    "main.468b55df.js.map": "https://aorist9.github.io/certamen-ladder/static/js/main.468b55df.js.map",
     "787.6df50063.chunk.js.map": "https://aorist9.github.io/certamen-ladder/static/js/787.6df50063.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.27143d6e.css",
-    "static/js/main.a1f7a455.js"
+    "static/css/main.0623180f.css",
+    "static/js/main.468b55df.js"
   ]
 }
