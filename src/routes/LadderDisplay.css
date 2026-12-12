@@ -20,3 +20,7 @@
 .condensed .ladder-header {
 	font-size: 1.5rem !important;
 }
+
+.condensed .room-cell {
+	padding: 0.25rem !important;
+}

@@ -80,6 +80,7 @@ const DraggableRoomDisplay = ({
 	return (
 		<TableCell
 			key={`${roundNumber}:${roomNumber}`}
+			className="room-cell"
 			data-testid={`round-${roundNumber + 1}`}
 			onDragOver={(e: DragEvent<HTMLTableCellElement>) => {
 				if (isDraggedRound) {
