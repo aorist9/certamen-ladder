@@ -5,6 +5,7 @@ import MuiLink from "@mui/material/Link";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import TableCell from "@mui/material/TableCell";
 import TeamDisplay from "./TeamDisplay";
 import { EditingStatus } from "./DisplayedLadder";
 import { Link, useSearchParams } from "react-router-dom";
@@ -77,7 +78,7 @@ const DraggableRoomDisplay = ({
 	}, [canEdit, scoresheetId, password]);
 
 	return (
-		<td
+		<TableCell
 			key={`${roundNumber}:${roomNumber}`}
 			data-testid={`round-${roundNumber + 1}`}
 			onDragOver={(e: DragEvent<HTMLTableCellElement>) => {
@@ -95,10 +96,10 @@ const DraggableRoomDisplay = ({
 					moveRoom(parseInt(e.dataTransfer.getData("roomIdx")));
 				}
 			}}
-			style={
+			sx={
 				isDragHovered
 					? { border: "1.5px solid", borderColor: "primary.main" }
-					: {}
+					: undefined
 			}
 		>
 			<Paper
@@ -162,7 +163,7 @@ const DraggableRoomDisplay = ({
 						</Typography>
 					)}
 			</Paper>
-		</td>
+		</TableCell>
 	);
 };
 

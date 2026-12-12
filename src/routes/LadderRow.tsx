@@ -4,6 +4,17 @@ import { EditingStatus } from "../components/DisplayLadder/DisplayedLadder";
 import TeamDisplay from "../components/DisplayLadder/TeamDisplay";
 import { useLadder } from "../services/ladderService";
 import Skeleton from "@mui/material/Skeleton";
+import Box from "@mui/material/Box";
+import MuiLink from "@mui/material/Link";
+import Paper from "@mui/material/Paper";
+import Stack from "@mui/material/Stack";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Typography from "@mui/material/Typography";
 
 const LadderRow = () => {
 	const [query] = useSearchParams();
@@ -40,79 +51,104 @@ const LadderRow = () => {
 			return <Skeleton variant="rounded" width="100%" height={200} />;
 		} else {
 			return (
-				<section className="App-page ladder-display">
-					<p>You may have reached this page in error</p>
-				</section>
+				<Box component="section" className="App-page ladder-display">
+					<Typography>You may have reached this page in error</Typography>
+				</Box>
 			);
 		}
 	}
 
 	return (
-		<section className="App-page ladder-display">
-			<section style={{ display: "flex", columnGap: "2em" }}>
-				<h2>{ladder.name}</h2>
-				<Link to={`/ladder?${ladderQuery}`} className="hide-print">
+		<Box component="section" className="App-page ladder-display">
+			<Stack direction="row" spacing={4} sx={{ alignItems: "center" }}>
+				<Typography variant="h5" component="h2">
+					{ladder.name}
+				</Typography>
+				<MuiLink
+					component={Link}
+					to={`/ladder?${ladderQuery}`}
+					underline="hover"
+					className="hide-print"
+				>
 					Full Ladder
-				</Link>
-			</section>
-			<section style={{ marginTop: "1em" }}>
-				<h3>
+				</MuiLink>
+			</Stack>
+			<Box sx={{ mt: 2 }}>
+				<Typography variant="h6" component="h3">
 					{division.division ?? ""}{" "}
 					{division.rooms?.[roomNumber] ? (
-						<pre>{division.rooms?.[roomNumber]}</pre>
+						<Typography
+							component="pre"
+							variant="body1"
+							sx={{ display: "inline", m: 0 }}
+						>
+							{division.rooms?.[roomNumber]}
+						</Typography>
 					) : (
 						`Room ${roomNumber + 1}`
 					)}
-				</h3>
-			</section>
-			<table>
-				<thead>
-					<tr>
-						{division.matches?.map((_, roundIndex) => (
-							<th key={roundIndex}>Round {roundIndex + 1}</th>
-						))}
-						{division.rooms?.[roomNumber] && <th>Room</th>}
-					</tr>
-				</thead>
-				<tbody>
-					<tr>
-						{row.map((pitting, roundIndex) => (
-							<td key={roundIndex}>
-								<ul>
-									{pitting?.teams.map((team, teamIdx) => (
-										<TeamDisplay
-											key={`${team.team}-${teamIdx}`}
-											onScoreChange={() => undefined}
-											roundEditStatus={EditingStatus.EDITED}
-											score={team.score}
-											swissPoints={team.swissPoints}
-											team={team.team}
-										/>
-									))}
-								</ul>
-								{pitting?.scoresheetId ? (
-									<section className="score-sheet-link hide-print">
-										<Link
-											to={`/score-sheet?ladder=${query.get(
-												"ladder"
-											)}&round=${pitting.scoresheetId}`}
-											className="hide-print"
-										>
-											Score Sheet
-										</Link>
-									</section>
-								) : null}
-							</td>
-						))}
-						{division.rooms?.[roomNumber] && (
-							<td>
-								<pre>{division.rooms?.[roomNumber]}</pre>
-							</td>
-						)}
-					</tr>
-				</tbody>
-			</table>
-		</section>
+				</Typography>
+			</Box>
+			<TableContainer>
+				<Table>
+					<TableHead>
+						<TableRow>
+							{division.matches?.map((_, roundIndex) => (
+								<TableCell key={roundIndex}>Round {roundIndex + 1}</TableCell>
+							))}
+							{division.rooms?.[roomNumber] && <TableCell>Room</TableCell>}
+						</TableRow>
+					</TableHead>
+					<TableBody>
+						<TableRow>
+							{row.map((pitting, roundIndex) => (
+								<TableCell key={roundIndex}>
+									<Paper
+										variant="outlined"
+										sx={{ p: 1.25, bgcolor: "background.paper" }}
+									>
+										<Stack spacing={0}>
+											{pitting?.teams.map((team, teamIdx) => (
+												<TeamDisplay
+													key={`${team.team}-${teamIdx}`}
+													onScoreChange={() => undefined}
+													roundEditStatus={EditingStatus.EDITED}
+													score={team.score}
+													swissPoints={team.swissPoints}
+													team={team.team}
+												/>
+											))}
+										</Stack>
+										{pitting?.scoresheetId ? (
+											<Box
+												className="score-sheet-link hide-print"
+												sx={{ mt: 1.25 }}
+											>
+												<MuiLink
+													component={Link}
+													to={`/score-sheet?ladder=${query.get("ladder")}&round=${pitting.scoresheetId}`}
+													underline="hover"
+													className="hide-print"
+												>
+													Score Sheet
+												</MuiLink>
+											</Box>
+										) : null}
+									</Paper>
+								</TableCell>
+							))}
+							{division.rooms?.[roomNumber] && (
+								<TableCell>
+									<Typography component="pre" variant="body1" sx={{ m: 0 }}>
+										{division.rooms?.[roomNumber]}
+									</Typography>
+								</TableCell>
+							)}
+						</TableRow>
+					</TableBody>
+				</Table>
+			</TableContainer>
+		</Box>
 	);
 };
 

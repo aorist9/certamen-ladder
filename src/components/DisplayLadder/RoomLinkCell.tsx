@@ -5,6 +5,7 @@ import MuiLink from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import TableCell from "@mui/material/TableCell";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { BACKEND_URL } from "../../services/ladderService";
@@ -62,7 +63,7 @@ const RoomLinkCell = ({
 	};
 
 	return (
-		<td className="hide-print">
+		<TableCell className="hide-print">
 			<Stack spacing={1.5} sx={{ minWidth: 280 }}>
 				<MuiLink
 					component={Link}
@@ -99,7 +100,7 @@ const RoomLinkCell = ({
 						</Box>
 					))}
 			</Stack>
-		</td>
+		</TableCell>
 	);
 };
 

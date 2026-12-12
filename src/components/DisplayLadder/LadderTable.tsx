@@ -3,6 +3,12 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import TextareaAutosize from "@mui/material/TextareaAutosize";
 import Typography from "@mui/material/Typography";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
 import { MatchesV2 } from "../../types/Matches";
 import { EditingStatus } from "./DisplayedLadder";
 import DraggableRoomDisplay from "./DraggableRoomDisplay";
@@ -93,11 +99,12 @@ const LadderTable = ({
 
 	return (
 		<Stack spacing={1.5}>
-			<table>
-				<thead>
-					<tr>
+			<TableContainer>
+				<Table>
+				<TableHead>
+					<TableRow>
 						{pittings.map((_, i: number) => (
-							<th key={i} style={{ padding: "0 10px" }}>
+							<TableCell key={i} sx={{ px: 1.25 }}>
 								<Typography component="span" variant="subtitle2">
 									Round {i + 1}
 								</Typography>
@@ -123,16 +130,16 @@ const LadderTable = ({
 											{determineAddScoresButtonText(roundScoreEditStatuses[i])}
 										</Button>
 									)}
-							</th>
+							</TableCell>
 						))}
-						{roomEditStatus === EditingStatus.NEW ? "" : <th>Room</th>}
+						{roomEditStatus === EditingStatus.NEW ? "" : <TableCell>Room</TableCell>}
 						{matches?.some(round => round.some(room => room.scoresheetId)) &&
-							hideIfPublic(<th className="hide-print">Room Link</th>)}
-					</tr>
-				</thead>
-				<tbody>
+							hideIfPublic(<TableCell className="hide-print">Room Link</TableCell>)}
+					</TableRow>
+				</TableHead>
+				<TableBody>
 					{pittings[0].map((_, i: number) => (
-						<tr key={i}>
+						<TableRow key={i}>
 							{pittings.map((_, j: number) => (
 								<DraggableRoomDisplay
 									key={`${j}:${i}`}
@@ -189,7 +196,7 @@ const LadderTable = ({
 							{roomEditStatus === EditingStatus.NEW ? (
 								""
 							) : (
-								<td className="room-cell" data-testid="room">
+								<TableCell className="room-cell" data-testid="room">
 									{roomEditStatus === EditingStatus.EDITING ? (
 										<TextareaAutosize
 											data-testid="room-input"
@@ -206,7 +213,7 @@ const LadderTable = ({
 									) : (
 										rooms[i]
 									)}
-								</td>
+								</TableCell>
 							)}
 							{matches?.some(round => round.some(room => room.scoresheetId)) &&
 								hideIfPublic(
@@ -222,10 +229,11 @@ const LadderTable = ({
 										}
 									/>
 								)}
-						</tr>
+						</TableRow>
 					))}
-				</tbody>
-			</table>
+				</TableBody>
+				</Table>
+			</TableContainer>
 		</Stack>
 	);
 };
