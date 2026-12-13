@@ -16,8 +16,8 @@ const AddRooms = ({ divisionOrTournament, savedRooms, updateRooms }: Props) => {
 		savedRooms.map(rm => ({ value: rm, editing: false }))
 	);
 	return (
-		<Box component="section" className="add-rooms">
-			<Typography variant="body2" sx={{ mb: 1 }}>
+		<Box component='section' className='add-rooms'>
+			<Typography variant='body2' sx={{ mb: 1 }}>
 				You can add rooms/moderators to this {divisionOrTournament} if you want
 				by clicking below. You can also add them after the ladder is generated
 				or not add them at all. It's your world.
@@ -26,10 +26,16 @@ const AddRooms = ({ divisionOrTournament, savedRooms, updateRooms }: Props) => {
 				{rooms.map((room, idx) => {
 					if (room.editing) {
 						return (
-							<Stack component="div" key={idx} direction="row" spacing={1} sx={{ alignItems: "center" }}>
+							<Stack
+								component='div'
+								key={idx}
+								direction='row'
+								spacing={1}
+								sx={{ alignItems: "center" }}
+							>
 								<TextareaAutosize
-                  aria-label="room name"
-                  minRows={2}
+									aria-label='room name'
+									minRows={2}
 									value={room.value}
 									autoFocus={true}
 									onChange={e =>
@@ -41,7 +47,7 @@ const AddRooms = ({ divisionOrTournament, savedRooms, updateRooms }: Props) => {
 									}
 								/>
 								<Button
-                  variant="contained"
+									variant='contained'
 									onClick={() => {
 										const newRooms = [
 											...rooms.slice(0, idx),
@@ -59,15 +65,16 @@ const AddRooms = ({ divisionOrTournament, savedRooms, updateRooms }: Props) => {
 					} else {
 						return (
 							<Stack
-
 								key={idx}
-								direction="row"
+								direction='row'
 								spacing={1}
 								sx={{ alignItems: "center" }}
 							>
-								<Typography>{room.value}</Typography>
+								<Typography>
+									<pre>{room.value}</pre>
+								</Typography>
 								<Button
-                  variant="contained"
+									variant='contained'
 									onClick={() =>
 										setRooms([
 											...rooms.slice(0, idx),
@@ -79,7 +86,7 @@ const AddRooms = ({ divisionOrTournament, savedRooms, updateRooms }: Props) => {
 									Edit
 								</Button>
 								<Button
-                  variant="outlined"
+									variant='outlined'
 									onClick={() => {
 										const newRooms = [
 											...rooms.slice(0, idx),
@@ -96,7 +103,7 @@ const AddRooms = ({ divisionOrTournament, savedRooms, updateRooms }: Props) => {
 					}
 				})}
 				<Button
-					variant="contained"
+					variant='contained'
 					onClick={() => setRooms([...rooms, { value: "", editing: true }])}
 				>
 					+ Add Room
