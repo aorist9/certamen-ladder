@@ -84,7 +84,7 @@ const Draw = () => {
 
 	if (!ladder) {
 		return (
-			<Box component="section" sx={{ p: 3 }}>
+			<Box component='section' sx={{ p: 3 }}>
 				<Typography>You may have reached this page in error</Typography>
 			</Box>
 		);
@@ -130,12 +130,21 @@ const Draw = () => {
 		};
 
 		const updateRooms = (rooms: string[]) => {
-			ladder.divisions = divisionNames.map(division => ({
-				division,
-				teams: {}
-			}));
+			if (!ladder.divisions?.length) {
+				ladder.divisions = divisionNames.map(division => ({
+					division,
+					teams: {}
+				}));
+			}
+
 			if (ladder?.divisions?.[idx]) {
 				ladder.divisions[idx].rooms = rooms;
+			} else {
+				ladder.divisions[idx] = {
+					division: divisionNames[idx],
+					teams: {},
+					rooms
+				};
 			}
 			ladderService.editLadder(ladder);
 		};
@@ -144,8 +153,8 @@ const Draw = () => {
 		switch (ladder?.drawType) {
 			case DrawType.TRADITIONAL:
 				return (
-					<Grid container spacing={2} className="draw-division">
-						<Grid component="section" size={{ xs: 12, md: 8, lg: 9 }}>
+					<Grid container spacing={2} className='draw-division'>
+						<Grid component='section' size={{ xs: 12, md: 8, lg: 9 }}>
 							<OldFashionedDraw
 								setDrawFunction={inputDrawFunction}
 								teams={teams}
@@ -160,12 +169,12 @@ const Draw = () => {
 													tr,
 													...threeRooms.slice(idx + 1)
 												]);
-											}
+										  }
 										: setThreeRooms
 								}
 							/>
 						</Grid>
-						<Grid component="section" size={{ xs: 12, md: 4, lg: 3 }}>
+						<Grid component='section' size={{ xs: 12, md: 4, lg: 3 }}>
 							<AddRooms
 								divisionOrTournament={
 									ladder?.divisions && ladder.divisions.length > 1
@@ -180,8 +189,8 @@ const Draw = () => {
 				);
 			case DrawType.CLICK:
 				return (
-					<Grid container spacing={2} className="draw-division">
-						<Grid component="section" size={{ xs: 12, md: 8, lg: 9 }}>
+					<Grid container spacing={2} className='draw-division'>
+						<Grid component='section' size={{ xs: 12, md: 8, lg: 9 }}>
 							<ChooseDraw
 								setDrawFunction={inputDrawFunction}
 								teams={teams}
@@ -196,12 +205,12 @@ const Draw = () => {
 													tr,
 													...threeRooms.slice(idx + 1)
 												]);
-											}
+										  }
 										: setThreeRooms
 								}
 							/>
 						</Grid>
-						<Grid component="section" size={{ xs: 12, md: 4, lg: 3 }}>
+						<Grid component='section' size={{ xs: 12, md: 4, lg: 3 }}>
 							<AddRooms
 								divisionOrTournament={
 									ladder?.divisions && ladder.divisions.length > 1
@@ -216,8 +225,8 @@ const Draw = () => {
 				);
 			case DrawType.RANDOM:
 				return (
-					<Grid container spacing={2} className="draw-division">
-						<Grid component="section" size={{ xs: 12, md: 8, lg: 9 }}>
+					<Grid container spacing={2} className='draw-division'>
+						<Grid component='section' size={{ xs: 12, md: 8, lg: 9 }}>
 							<RandomDraw
 								setDrawFunction={inputDrawFunction}
 								teams={teams}
@@ -232,12 +241,12 @@ const Draw = () => {
 													tr,
 													...threeRooms.slice(idx + 1)
 												]);
-											}
+										  }
 										: setThreeRooms
 								}
 							/>
 						</Grid>
-						<Grid component="section" size={{ xs: 12, md: 4, lg: 3 }}>
+						<Grid component='section' size={{ xs: 12, md: 4, lg: 3 }}>
 							<AddRooms
 								divisionOrTournament={
 									ladder?.divisions && ladder.divisions.length > 1
@@ -252,7 +261,7 @@ const Draw = () => {
 				);
 			default:
 				return (
-					<Box component="section" sx={{ p: 3 }}>
+					<Box component='section' sx={{ p: 3 }}>
 						<Typography>You may have reached this page in error</Typography>
 					</Box>
 				);
@@ -260,16 +269,16 @@ const Draw = () => {
 	};
 
 	return (
-		<Box component="section" sx={{ display: "grid", gap: 2 }}>
+		<Box component='section' sx={{ display: "grid", gap: 2 }}>
 			{ladder.divisions && ladder.divisions.length > 1 ? (
 				<Box
-					component="nav"
+					component='nav'
 					sx={{ borderBottom: 1, borderColor: "divider", pb: 1 }}
 				>
 					<Tabs
 						value={selectedDivision}
-						variant="scrollable"
-						scrollButtons="auto"
+						variant='scrollable'
+						scrollButtons='auto'
 					>
 						{divisionNames.map((name, idx) => (
 							<DivisionTab
@@ -300,7 +309,7 @@ const Draw = () => {
 							sx={selectedDivision === idx ? {} : { display: "none" }}
 						>
 							{error?.idx === idx ? (
-								<Typography color="error" sx={{ mb: 2 }}>
+								<Typography color='error' sx={{ mb: 2 }}>
 									{error?.message}
 								</Typography>
 							) : null}
@@ -310,14 +319,14 @@ const Draw = () => {
 				) : (
 					<>
 						{error?.message ? (
-							<Typography color="error" sx={{ mb: 2 }}>
+							<Typography color='error' sx={{ mb: 2 }}>
 								{error?.message}
 							</Typography>
 						) : null}
 						{renderDraw(0)}
 					</>
 				)}
-				<Button variant="contained" sx={{ mt: 2 }} onClick={() => submit()}>
+				<Button variant='contained' sx={{ mt: 2 }} onClick={() => submit()}>
 					Generate Ladder
 				</Button>
 			</Paper>
