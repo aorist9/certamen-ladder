@@ -14,6 +14,7 @@ import scoreSheetService from "../../services/scoreSheetService";
 import { useFeatureFlags } from "../../contexts/featureFlagsContext";
 import OverrideScoreSheetButton from "./OverrideScoreSheetButton";
 import { useViewContext } from "../../contexts/ViewContext";
+import { RoundStatus } from "../../types/Round";
 
 type RoomDisplayProps = {
 	editStatus: EditingStatus;
@@ -33,6 +34,30 @@ type RoomDisplayProps = {
 	roomNumber: number;
 	roundNumber: number;
 	startDrag: () => void;
+};
+
+const calculateCellStatus = (
+	status?: RoundStatus
+): "" | "in-progress" | "finished" => {
+	switch (status) {
+		case RoundStatus.IN_PROGRESS:
+			return "in-progress";
+		case RoundStatus.FINISHED:
+			return "finished";
+		default:
+			return "";
+	}
+};
+
+const calculateOutlineColor = (status?: RoundStatus): string => {
+	switch (status) {
+		case RoundStatus.IN_PROGRESS:
+			return "primary.main";
+		case RoundStatus.FINISHED:
+			return "success.main";
+		default:
+			return "divider";
+	}
 };
 
 const DraggableRoomDisplay = ({
@@ -99,16 +124,25 @@ const DraggableRoomDisplay = ({
 			}}
 			sx={
 				isDragHovered
-					? { border: "1.5px solid", borderColor: "primary.main" }
+					? {
+							border: "1.5px solid"
+						}
 					: undefined
 			}
 		>
 			<Paper
 				variant="outlined"
+				className={calculateCellStatus(pitting.status)}
 				sx={{
 					p: condensed ? 0.5 : 1.25,
 					bgcolor: "background.paper",
-					borderColor: isDragHovered ? "primary.main" : "divider"
+					border:
+						pitting.status !== RoundStatus.NOT_STARTED
+							? "2px solid"
+							: "0.5px solid",
+					borderColor: isDragHovered
+						? "primary.main"
+						: calculateOutlineColor(pitting.status)
 				}}
 			>
 				<Box
@@ -119,7 +153,9 @@ const DraggableRoomDisplay = ({
 							startDrag();
 						}
 					}}
-					sx={{ cursor: canEdit ? "grab" : "default" }}
+					sx={{
+						cursor: canEdit ? "grab" : "default"
+					}}
 				>
 					{pitting?.teams.map(({ team, score, swissPoints }, idx) => (
 						<TeamDisplay

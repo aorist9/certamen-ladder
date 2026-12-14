@@ -29,6 +29,7 @@ const updateScoresheets = (ladder: Ladder, skipEdit?: boolean) => {
 								?.swissPoints,
 							score: scores[idx]
 						}));
+						room.status = scoreSheet.status;
 						edited = true;
 					}
 				}
