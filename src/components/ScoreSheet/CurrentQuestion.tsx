@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { LETTERS, Question } from "../../types/Round";
+import { LETTERS, Question, RoundStatus } from "../../types/Round";
 import { useRoundContext } from "../../contexts/RoundContext";
 import BonusCheckboxSection from "./BonusCheckboxSection";
 import CommentSection from "./CommentSection";
@@ -11,6 +11,8 @@ import EditSection from "./EditSection";
 import TimerSection from "./TimerSection";
 import { NOT_A_TEAM } from "../../constants";
 import { useTheme } from "@mui/material/styles";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Switch from "@mui/material/Switch";
 
 enum State {
 	TOSSUP,
@@ -25,7 +27,8 @@ const CurrentQuestion = ({
 	currentQuestion: number;
 	setCurrentQuestion: (current: number) => void;
 }) => {
-	const { questions, setQuestions, teams } = useRoundContext();
+	const { questions, setQuestions, setStatus, status, teams } =
+		useRoundContext();
 	const [state, setState] = useState(State.TOSSUP);
 	const [buzzer, setBuzzer] = useState<string | undefined>();
 
@@ -203,13 +206,42 @@ const CurrentQuestion = ({
 						backgroundColor: "background.paper"
 					}}
 				>
-					<Stack>
-						<Typography variant="h3" ref={headerRef} sx={{ fontSize: "2rem" }}>
-							Tossup {currentQuestion + 1}
-						</Typography>
-						<Typography variant="body1" sx={{ my: "1rem" }}>
-							Who Buzzed?
-						</Typography>
+					<Stack
+						direction="row"
+						sx={{ justifyContent: "space-between", alignItems: "center" }}
+					>
+						<Stack>
+							<Typography
+								variant="h3"
+								ref={headerRef}
+								sx={{ fontSize: "2rem" }}
+							>
+								Tossup {currentQuestion + 1}
+							</Typography>
+							<Typography variant="body1" sx={{ my: "1rem" }}>
+								Who Buzzed?
+							</Typography>
+						</Stack>
+						<FormControlLabel
+							className="hide-print"
+							control={
+								<Switch
+									checked={status === RoundStatus.FINISHED}
+									onChange={e =>
+										setStatus(
+											e.target.checked
+												? RoundStatus.FINISHED
+												: RoundStatus.IN_PROGRESS
+										)
+									}
+								/>
+							}
+							label={
+								status === RoundStatus.FINISHED
+									? "Round Finished (click to go back)"
+									: "Round In Progress (click to mark as finished)"
+							}
+						/>
 					</Stack>
 					<NavigationPanel
 						currentQuestion={currentQuestion}

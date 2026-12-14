@@ -12,7 +12,8 @@ const getScoreSheets = (): Round[] => {
 				scoreSheet.id,
 				scoreSheet.teams,
 				scoreSheet.questions,
-				scoreSheet.password
+				scoreSheet.password,
+				scoreSheet.status
 			)
 	);
 };
@@ -81,7 +82,8 @@ const getScoreSheetAsync = async (id: string): Promise<Round | undefined> => {
 			scoresheet.id,
 			scoresheet.teams,
 			scoresheet.questions,
-			existingScoreSheet?.password
+			existingScoreSheet?.password,
+			scoresheet.status
 		);
 		window.localStorage.setItem(
 			STORAGE_ITEM,

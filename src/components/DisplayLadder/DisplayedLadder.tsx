@@ -14,6 +14,7 @@ import ladderService from "../../services/ladderService";
 import { useFeatureFlags } from "../../contexts/featureFlagsContext";
 import addSwissPoints, { addSwissByPointsPoints } from "./addSwissPoints";
 import UseScoreSheetsButton from "./UseScoreSheetsButton";
+import { RoundStatus } from "../../types/Round";
 
 type DisplayedLadderProps = {
 	divisionNumber?: number;
@@ -124,7 +125,8 @@ const DisplayedLadder = ({
 													name: team.team,
 													players: Array(4).fill("")
 												})),
-												questions: EMPTY_QUESTIONS
+												questions: EMPTY_QUESTIONS,
+												status: RoundStatus.NOT_STARTED
 											});
 											return {
 												...room,
@@ -143,7 +145,8 @@ const DisplayedLadder = ({
 															name: team.team,
 															players: Array(4).fill("")
 														})),
-														questions: EMPTY_QUESTIONS
+														questions: EMPTY_QUESTIONS,
+														status: RoundStatus.NOT_STARTED
 													},
 													ladder.id
 												);
@@ -201,7 +204,8 @@ const DisplayedLadder = ({
 																	name: team,
 																	players: Array(4).fill("")
 																})),
-																questions: EMPTY_QUESTIONS
+																questions: EMPTY_QUESTIONS,
+																status: RoundStatus.NOT_STARTED
 															},
 															ladder.id
 														);

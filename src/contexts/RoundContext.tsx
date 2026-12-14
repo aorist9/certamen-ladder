@@ -6,7 +6,7 @@ import React, {
 	useMemo,
 	useState
 } from "react";
-import Round, { LETTERS, Question, Team } from "../types/Round";
+import Round, { LETTERS, Question, RoundStatus, Team } from "../types/Round";
 import { useSearchParams } from "react-router-dom";
 import ladderService from "../services/ladderService";
 import scoreSheetService from "../services/scoreSheetService";
@@ -27,6 +27,8 @@ const RoundContext = createContext<{
 	setPassword: (password: string) => void;
 	setQuestions: (questions: Question[]) => void;
 	setTeams: (teams: Team[]) => void;
+	status: RoundStatus;
+	setStatus: (status: RoundStatus) => void;
 }>({
 	isEditMode: false,
 	ladderName: undefined,
@@ -39,7 +41,9 @@ const RoundContext = createContext<{
 	setIsEditMode: (isEditMode: boolean): void => {},
 	setPassword: () => {},
 	setQuestions: () => {},
-	setTeams: () => {}
+	setTeams: () => {},
+	status: RoundStatus.NOT_STARTED,
+	setStatus: () => {}
 });
 
 export const RoundContextProvider = ({ children }: PropsWithChildren) => {
@@ -53,9 +57,11 @@ export const RoundContextProvider = ({ children }: PropsWithChildren) => {
 	const [loading, setLoading] = useState(true);
 
 	const ladder = ladderService.getLadder(query.get("ladder") || "");
-	const scoreSheet = roundId
-		? scoreSheetService.getScoreSheet(roundId)
-		: undefined;
+	const scoreSheet = useMemo(
+		() => (roundId ? scoreSheetService.getScoreSheet(roundId) : undefined),
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[]
+	);
 
 	let initialTeams: Team[] = isDemo
 		? ["Team", "Other Team", "Yet Another Team"].map((team, tIdx) => ({
@@ -69,6 +75,9 @@ export const RoundContextProvider = ({ children }: PropsWithChildren) => {
 		initialTeams.push(NOT_A_TEAM);
 	}
 
+	const [status, setStatus] = useState(
+		scoreSheet?.status || RoundStatus.NOT_STARTED
+	);
 	const [teams, rawSetTeams] = useState(initialTeams);
 	const setTeams = (teams: Team[]) => {
 		const newTeams = Array(4).fill(NOT_A_TEAM);
@@ -105,8 +114,9 @@ export const RoundContextProvider = ({ children }: PropsWithChildren) => {
 	}, [password, roundId]);
 
 	const round = useMemo(
-		() => new Round(roundId || "demo", teams || [], questions, password),
-		[roundId, teams, questions, password]
+		() =>
+			new Round(roundId || "demo", teams || [], questions, password, status),
+		[roundId, teams, questions, password, status]
 	);
 
 	const {
@@ -157,6 +167,10 @@ export const RoundContextProvider = ({ children }: PropsWithChildren) => {
 				password,
 				ladderId
 			);
+
+			if (round.status === RoundStatus.NOT_STARTED) {
+				setStatus(RoundStatus.IN_PROGRESS);
+			}
 		}
 	}, [ladderId, round, scoreSheet, teams, password]);
 
@@ -190,11 +204,14 @@ export const RoundContextProvider = ({ children }: PropsWithChildren) => {
 		return (
 			<RoundContext.Provider
 				value={{
+					isEditMode,
 					ladderName: ladder?.name,
 					questions: round.questions,
 					roomName,
 					roundNumber,
 					scores: round.scores,
+					setIsEditMode,
+					setPassword,
 					setQuestions: (questions: Question[]) => {
 						setQuestions(questions);
 						round.questions = questions;
@@ -208,11 +225,10 @@ export const RoundContextProvider = ({ children }: PropsWithChildren) => {
 						}
 					},
 					setTeams,
+					status: round.status,
+					setStatus,
 					teamOrder: round.teamOrder,
-					teams: round.teams,
-					isEditMode,
-					setIsEditMode,
-					setPassword
+					teams: round.teams
 				}}
 			>
 				{isEditMode && !round.password && !isDemo ? (

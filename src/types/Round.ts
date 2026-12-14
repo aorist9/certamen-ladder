@@ -8,7 +8,7 @@ export interface Player {
 export interface Team {
 	name: string;
 	players: Player[];
-  letter?: "A" | "B" | "C" | "D";
+	letter?: "A" | "B" | "C" | "D";
 }
 
 export interface Question {
@@ -16,6 +16,12 @@ export interface Question {
 	correctTeam?: string;
 	boni: boolean[];
 	comments?: string;
+}
+
+export enum RoundStatus {
+	NOT_STARTED = "NOT_STARTED",
+	IN_PROGRESS = "IN_PROGRESS",
+	FINISHED = "FINISHED"
 }
 
 export const LETTERS: ("A" | "B" | "C" | "D")[] = ["A", "B", "C", "D"];
@@ -26,12 +32,14 @@ export default class Round {
 	private _teams: Record<string, Team> = {};
 	private _teamOrder: string[] = [];
 	private _password?: string;
+	private _status: RoundStatus = RoundStatus.NOT_STARTED;
 
 	constructor(
 		id: string,
 		teams: Team[],
 		questions: Question[],
-		password?: string
+		password?: string,
+		status?: RoundStatus
 	) {
 		this.id = id;
 		this._questions = questions;
@@ -41,6 +49,7 @@ export default class Round {
 		);
 		this._teamOrder = teams.map(team => team.name);
 		this._password = password;
+		this._status = status || RoundStatus.NOT_STARTED;
 	}
 
 	public set teamOrder(value: string[]) {
@@ -90,12 +99,21 @@ export default class Round {
 		return this._password;
 	}
 
+	get status(): RoundStatus {
+		return this._status;
+	}
+
+	set status(status: RoundStatus) {
+		this._status = status;
+	}
+
 	public toOutputObject(): RoundOutput {
 		return {
 			id: this.id,
 			questions: this._questions,
 			teams: this.teams.filter(team => team.name !== NOT_A_TEAM.name),
-			password: this._password
+			password: this._password,
+			status: this._status || RoundStatus.NOT_STARTED
 		};
 	}
 }
@@ -105,4 +123,5 @@ export interface RoundOutput {
 	questions: Question[];
 	teams: Team[];
 	password?: string;
+	status: RoundStatus;
 }
