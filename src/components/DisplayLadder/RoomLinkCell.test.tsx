@@ -1,4 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import {
+	act,
+	fireEvent,
+	render,
+	screen,
+	waitFor
+} from "@testing-library/react";
 import { HashRouter } from "react-router-dom";
 import RoomLinkCell from "./RoomLinkCell";
 
@@ -46,5 +52,35 @@ describe("RoomLinkCell", () => {
 			"href",
 			"#/ladder-row?ladder=ladder-1&roundName=Championship+Round&roundIndex=1&room=2"
 		);
+	});
+
+	test("emails a public link with post-prelim round parameters", async () => {
+		const fetchSpy = jest
+			.spyOn(window, "fetch")
+			.mockResolvedValue({ status: 204 } as any);
+		renderRoomLink({
+			postPrelimRound: "Championship Round",
+			postPrelimRoundIndex: 1,
+			roomIdx: 2
+		});
+
+		fireEvent.change(screen.getByLabelText("Scorekeeper's Email"), {
+			target: { value: "scorer@example.com" }
+		});
+		await act(async () => {
+			fireEvent.click(
+				screen.getByRole("button", {
+					name: "Email Scoresheets and passwords"
+				})
+			);
+			await waitFor(() => expect(fetchSpy).toHaveBeenCalled());
+		});
+
+		const requestBody = JSON.parse(fetchSpy.mock.calls[0][1]?.body as string);
+		expect(requestBody.roomLink).toBe(
+			"http://localhost:3030/#/ladder-row?publicLadderId=public-1&roundName=Championship+Round&roundIndex=1&room=2"
+		);
+		expect(requestBody.roomLink).not.toContain("ladder=ladder-1");
+		fetchSpy.mockRestore();
 	});
 });

@@ -30,19 +30,26 @@ const RoomLinkCell = ({
 	const [isLoading, setIsLoading] = useState(false);
 	const [isError, setIsError] = useState(false);
 	const [email, setEmail] = useState("");
+	const addRoomSelection = (params: URLSearchParams) => {
+		if (divisionIdx !== undefined) {
+			params.set("division", String(divisionIdx));
+		} else if (postPrelimRound && postPrelimRoundIndex !== undefined) {
+			params.set("roundName", postPrelimRound);
+			params.set("roundIndex", String(postPrelimRoundIndex));
+		}
+		params.set("room", String(roomIdx));
+	};
 	const roomLinkParams = new URLSearchParams(
 		ladderId ? { ladder: ladderId } : { publicId: publicLadderId || "" }
 	);
-	if (divisionIdx !== undefined) {
-		roomLinkParams.set("division", String(divisionIdx));
-	} else if (postPrelimRound && postPrelimRoundIndex !== undefined) {
-		roomLinkParams.set("roundName", postPrelimRound);
-		roomLinkParams.set("roundIndex", String(postPrelimRoundIndex));
-	}
-	roomLinkParams.set("room", String(roomIdx));
+	addRoomSelection(roomLinkParams);
 	const roomLinkQuery = roomLinkParams.toString();
 	const roomLink = `/ladder-row?${roomLinkQuery}`;
-	const roomLinkUrl = `${process.env.NODE_ENV === "production" ? "https://aorist9.github.io/certamen-ladder" : "http://localhost:3030"}/#/ladder-row?${roomLinkQuery}`;
+	const emailRoomLinkParams = new URLSearchParams({
+		publicLadderId: publicLadderId || ""
+	});
+	addRoomSelection(emailRoomLinkParams);
+	const roomLinkUrl = `${process.env.NODE_ENV === "production" ? "https://aorist9.github.io/certamen-ladder" : "http://localhost:3030"}/#/ladder-row?${emailRoomLinkParams.toString()}`;
 
 	const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
@@ -86,6 +93,7 @@ const RoomLinkCell = ({
 					Page with just this room's rounds
 				</MuiLink>
 				{ladderId &&
+					publicLadderId &&
 					(isLoading ? (
 						<Typography variant="body2">Loading...</Typography>
 					) : (
