@@ -39,6 +39,27 @@ const updateScoresheets = (ladder: Ladder, skipEdit?: boolean) => {
 		return division;
 	});
 
+	ladder.postPrelimRounds = ladder.postPrelimRounds?.map(ppr => {
+		ppr.matches = ppr.matches?.map(room => {
+			if (room.scoresheetId && !room.scoresheetOverridden) {
+				const scoreSheet = scoreSheetService.getScoreSheet(room.scoresheetId);
+				if (scoreSheet) {
+					const scores = scoreSheet.scores;
+					room.teams = scoreSheet.teams.map((team, idx) => ({
+						team: team.name,
+						swissPoints: room.teams.find(t => t.team === team.name)
+							?.swissPoints,
+						score: scores[idx]
+					}));
+					room.status = scoreSheet.status;
+					edited = true;
+				}
+			}
+			return room;
+		});
+		return ppr;
+	});
+
 	if (edited && !skipEdit) {
 		editLadder(ladder);
 	}
@@ -173,7 +194,7 @@ export const useLadder = ({
 	useEffect(() => {
 		const updateAndSchedule = () => {
 			updateLadder();
-			const timeout = setTimeout(updateAndSchedule, 10000);
+			const timeout = setTimeout(updateAndSchedule, 30000);
 			return () => clearTimeout(timeout);
 		};
 

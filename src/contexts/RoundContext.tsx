@@ -244,7 +244,9 @@ export const RoundContextProvider = ({ children }: PropsWithChildren) => {
 	} else if (loading) {
 		return (
 			<Skeleton variant="rounded">
-				<Typography></Typography>
+				<Typography variant="h6"></Typography>
+				<Typography variant="body1"></Typography>
+				<Typography variant="body1"></Typography>
 			</Skeleton>
 		);
 	} else {

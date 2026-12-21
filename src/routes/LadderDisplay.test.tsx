@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import LadderDisplay from "./LadderDisplay";
 import { HashRouter } from "react-router-dom";
 import ladderService, { useLadder } from "../services/ladderService";
@@ -34,6 +34,52 @@ describe("LadderDisplay", () => {
 		expect(
 			screen.getByText("You may have reached this page in error")
 		).toBeInTheDocument();
+	});
+
+	test("should display post-prelim rounds", () => {
+		const ladder = new Ladder({
+			id: "123",
+			draw: 0,
+			name: "My Ladder",
+			rounds: 1,
+			type: 0,
+			teams: { A: "Alpha", B: "Beta" }
+		});
+		ladder.postPrelimRounds = [
+			{
+				name: "Championship",
+				matches: [
+					{ teams: [{ team: "Alpha" }, { team: "Beta" }] },
+					{ scoresheetId: "sheet-1", teams: [{ team: "Gamma" }] }
+				]
+			}
+		];
+		mockUseLadder.mockReturnValue({
+			ladder,
+			updateLadder: jest.fn(),
+			isLadderLoading: false
+		});
+
+		renderLadderDisplay();
+
+		expect(screen.getByText("Championship")).toBeInTheDocument();
+		expect(screen.getAllByText("Alpha")).toHaveLength(2);
+		expect(screen.getAllByText("Beta")).toHaveLength(2);
+		expect(
+			screen.getAllByRole("link", {
+				name: "Page with just this room's rounds"
+			})[1]
+		).toHaveAttribute(
+			"href",
+			"#/ladder-row?ladder=123&roundName=Championship&roundIndex=0&room=1"
+		);
+
+		fireEvent.click(screen.getAllByRole("button", { name: "Set Scores" })[1]);
+		fireEvent.change(screen.getAllByRole("spinbutton")[0], {
+			target: { value: "5" }
+		});
+
+		expect(ladder.postPrelimRounds[0].matches[0].teams[0].score).toBe(5);
 	});
 
 	describe("single division", () => {

@@ -26,7 +26,7 @@ const determineAddScoresButtonText = (status: EditingStatus) => {
 };
 
 type LadderTableProps = {
-	divisionIdx: number;
+	divisionIdx?: number;
 	hideIfPublic: (
 		elem: string | JSX.Element | JSX.Element[]
 	) => string | JSX.Element | JSX.Element[];
@@ -36,6 +36,8 @@ type LadderTableProps = {
 	matches?: MatchesV2;
 	pittings: MatchesV2;
 	publicLadderId?: string;
+	postPrelimRound?: string;
+	postPrelimRoundIndex?: number;
 	roomEditStatus: EditingStatus;
 	rooms: string[];
 	roundScoreEditStatuses: EditingStatus[];
@@ -65,7 +67,7 @@ const updatePittingScores = (
 };
 
 const LadderTable = ({
-	divisionIdx = 0,
+	divisionIdx,
 	hideIfPublic,
 	isSwiss,
 	isSwissByPoints,
@@ -73,6 +75,8 @@ const LadderTable = ({
 	matches,
 	pittings,
 	publicLadderId,
+	postPrelimRound,
+	postPrelimRoundIndex,
 	roomEditStatus,
 	rooms,
 	roundScoreEditStatuses,
@@ -231,6 +235,8 @@ const LadderTable = ({
 											ladderId={ladderId}
 											publicLadderId={publicLadderId}
 											divisionIdx={divisionIdx}
+											postPrelimRound={postPrelimRound}
+											postPrelimRoundIndex={postPrelimRoundIndex}
 											roomIdx={i}
 											scoreSheetIds={
 												pittings

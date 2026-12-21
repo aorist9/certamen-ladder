@@ -91,12 +91,11 @@ const ScoreboardPage = () => {
 	} else if (isLadderLoading) {
 		return (
 			<Skeleton variant="rounded">
-				<Box component="section" sx={{ display: "grid", gap: 2 }}>
-					<Grid container spacing={2} sx={{ flexWrap: "wrap" }}>
-						<Grid size={{ xs: 12, lg: 6 }}></Grid>
-						<Grid size={{ xs: 12, lg: 6 }}></Grid>
-					</Grid>
-				</Box>
+				<Skeleton variant="rounded" width="100%" height={200}>
+					<Typography variant="h6"></Typography>
+					<Typography variant="body1"></Typography>
+					<Typography variant="body1"></Typography>
+				</Skeleton>
 			</Skeleton>
 		);
 	} else {

@@ -22,22 +22,45 @@ const LadderRow = () => {
 	const publicLadderId: string | null =
 		query.get("publicLadderId") || query.get("publicId");
 	const divisionNumber = parseInt(query.get("division") || "", 10);
+	const postPrelimRoundName = query.get("roundName") || undefined;
+	const postPrelimRoundIndex = query.get("roundIndex")
+		? parseInt(query.get("roundIndex") || "", 10)
+		: undefined;
 	const roomNumber = parseInt(query.get("room") || "", 10);
 	const { ladder, isLadderLoading } = useLadder({ ladderId, publicLadderId });
 
-	const division = ladder?.divisions?.[divisionNumber];
+	const isPostPrelimRoute =
+		postPrelimRoundName !== undefined && Number.isInteger(postPrelimRoundIndex);
+	const postPrelimRound = isPostPrelimRoute
+		? ladder?.postPrelimRounds?.[postPrelimRoundIndex as number]
+		: undefined;
+	const division = isPostPrelimRoute
+		? undefined
+		: ladder?.divisions?.[divisionNumber];
+	const matches = useMemo(
+		() =>
+			isPostPrelimRoute
+				? postPrelimRound
+					? [postPrelimRound.matches]
+					: undefined
+				: division?.matches,
+		[division?.matches, isPostPrelimRoute, postPrelimRound]
+	);
+	const rooms = postPrelimRound?.rooms ?? division?.rooms;
+	const sectionName = postPrelimRound?.name ?? division?.division ?? "";
 
-	const roomCount = division?.matches?.[0]?.length ?? 0;
+	const roomCount = matches?.[0]?.length ?? 0;
+	const hasSelectedSection =
+		postPrelimRound !== undefined || division !== undefined;
 	const hasValidRoom =
-		division !== undefined &&
+		hasSelectedSection &&
 		Number.isInteger(roomNumber) &&
 		roomNumber >= 0 &&
 		roomNumber < roomCount;
 
 	const row = useMemo(
-		() =>
-			hasValidRoom ? division?.matches?.map(round => round[roomNumber]) : [],
-		[division, hasValidRoom, roomNumber]
+		() => (hasValidRoom ? matches?.map(round => round[roomNumber]) : []),
+		[hasValidRoom, matches, roomNumber]
 	);
 
 	const ladderQuery = ladderId
@@ -46,9 +69,15 @@ const LadderRow = () => {
 			? `publicId=${publicLadderId}`
 			: "";
 
-	if (!ladder || !row || division === undefined || !hasValidRoom) {
+	if (!ladder || !row || !hasSelectedSection || !hasValidRoom) {
 		if (isLadderLoading) {
-			return <Skeleton variant="rounded" width="100%" height={200} />;
+			return (
+				<Skeleton variant="rounded" width="100%" height={200}>
+					<Typography variant="h6"></Typography>
+					<Typography variant="body1"></Typography>
+					<Typography variant="body1"></Typography>
+				</Skeleton>
+			);
 		} else {
 			return (
 				<Box component="section" className="App-page ladder-display">
@@ -75,14 +104,14 @@ const LadderRow = () => {
 			</Stack>
 			<Box sx={{ mt: 2 }}>
 				<Typography variant="h6" component="h3">
-					{division.division ?? ""}{" "}
-					{division.rooms?.[roomNumber] ? (
+					{sectionName}{" "}
+					{rooms?.[roomNumber] ? (
 						<Typography
 							component="pre"
 							variant="body1"
 							sx={{ display: "inline", m: 0 }}
 						>
-							{division.rooms?.[roomNumber]}
+							{rooms[roomNumber]}
 						</Typography>
 					) : (
 						`Room ${roomNumber + 1}`
@@ -93,10 +122,12 @@ const LadderRow = () => {
 				<Table>
 					<TableHead>
 						<TableRow>
-							{division.matches?.map((_, roundIndex) => (
-								<TableCell key={roundIndex}>Round {roundIndex + 1}</TableCell>
+							{matches?.map((_, roundIndex) => (
+								<TableCell key={roundIndex}>
+									{postPrelimRound?.name ?? `Round ${roundIndex + 1}`}
+								</TableCell>
 							))}
-							{division.rooms?.[roomNumber] && <TableCell>Room</TableCell>}
+							{rooms?.[roomNumber] && <TableCell>Room</TableCell>}
 						</TableRow>
 					</TableHead>
 					<TableBody>
@@ -137,10 +168,10 @@ const LadderRow = () => {
 									</Paper>
 								</TableCell>
 							))}
-							{division.rooms?.[roomNumber] && (
+							{rooms?.[roomNumber] && (
 								<TableCell>
 									<Typography component="pre" variant="body1" sx={{ m: 0 }}>
-										{division.rooms?.[roomNumber]}
+										{rooms[roomNumber]}
 									</Typography>
 								</TableCell>
 							)}

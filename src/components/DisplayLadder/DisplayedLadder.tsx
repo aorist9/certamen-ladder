@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
@@ -6,7 +6,6 @@ import { Ladder } from "../../types/LadderType";
 import { MatchesV2 } from "../../types/Matches";
 import pittingService from "../../services/pittingService";
 import LadderTable from "./LadderTable";
-import Teams from "../../types/Teams";
 import { EMPTY_QUESTIONS, LadderStyle } from "../../constants";
 import { v4 as uuid } from "uuid";
 import scoreSheetService from "../../services/scoreSheetService";
@@ -17,7 +16,7 @@ import UseScoreSheetsButton from "./UseScoreSheetsButton";
 import { RoundStatus } from "../../types/Round";
 
 type DisplayedLadderProps = {
-	divisionNumber?: number;
+	source: DisplayedLadderSource;
 	hideIfPublic: (
 		elem: string | JSX.Element | JSX.Element[]
 	) => string | JSX.Element | JSX.Element[];
@@ -28,6 +27,9 @@ type DisplayedLadderProps = {
 	updateRooms: (rooms: string[]) => void;
 };
 
+export type DisplayedLadderSource =
+	{ kind: "division"; index: number } | { kind: "postPrelim"; index: number };
+
 export enum EditingStatus {
 	NEW = "Add Rooms",
 	EDITING = "Done Adding Rooms",
@@ -35,7 +37,7 @@ export enum EditingStatus {
 }
 
 const DisplayedLadder = ({
-	divisionNumber,
+	source,
 	hideIfPublic,
 	ladder,
 	name,
@@ -44,28 +46,35 @@ const DisplayedLadder = ({
 	updateRooms
 }: DisplayedLadderProps) => {
 	const { codeSheet: codeSheetFlag } = useFeatureFlags();
-	const division = ladder.divisions?.[divisionNumber || 0] as {
-		division?: string;
-		teams: Teams;
-		threeRooms?: boolean;
-		rooms?: string[];
-		matches?: MatchesV2;
-	};
+	const division =
+		source.kind === "division" ? ladder.divisions?.[source.index] : undefined;
+	const postPrelimRound =
+		source.kind === "postPrelim"
+			? ladder.postPrelimRounds?.[source.index]
+			: undefined;
+	const divisionMatches = division?.matches;
+	const postPrelimMatches = postPrelimRound?.matches;
+	const matches = useMemo(
+		() =>
+			divisionMatches ?? (postPrelimMatches ? [postPrelimMatches] : undefined),
+		[divisionMatches, postPrelimMatches]
+	);
+	const initialPittings =
+		matches ??
+		(source.kind === "division"
+			? pittingService
+					.generateInitialPittings(ladder, source.index)
+					.map(round =>
+						round.map(room => ({ teams: room.map(team => ({ team })) }))
+					)
+			: []);
 	const [roomEditStatus, setRoomEditStatus] = useState<EditingStatus>(
-		division.rooms && division.rooms.length
+		(division?.rooms || postPrelimRound?.rooms)?.length
 			? EditingStatus.EDITED
 			: EditingStatus.NEW
 	);
 
-	const { matches } = division;
-	const [pittings, setPittings] = useState<MatchesV2>(
-		matches ||
-			pittingService
-				.generateInitialPittings(ladder, divisionNumber || 0)
-				.map(round =>
-					round.map(room => ({ teams: room.map(team => ({ team })) }))
-				)
-	);
+	const [pittings, setPittings] = useState<MatchesV2>(initialPittings);
 
 	useEffect(() => {
 		if (matches) {
@@ -74,7 +83,9 @@ const DisplayedLadder = ({
 	}, [matches]);
 
 	const [rooms, setRooms] = useState<string[]>(
-		division.rooms || (pittings.length ? pittings[0].map(() => "") : [])
+		division?.rooms ||
+			postPrelimRound?.rooms ||
+			(pittings.length ? pittings[0].map(() => "") : [])
 	);
 
 	const [roundScoreEditStatuses, setRoundScoreEditStatuses] = useState<
@@ -165,9 +176,11 @@ const DisplayedLadder = ({
 								}}
 							/>
 						)}
-					{ladder.isSwiss() &&
-					(pittings[pittings.length - 1][0].teams[0].swissPoints !==
-						undefined ||
+					{source.kind === "division" &&
+					ladder.isSwiss() &&
+					(pittings[pittings.length - 1]?.some(room =>
+						room.teams.some(team => team.swissPoints !== undefined)
+					) ||
 						ladder.numRounds > pittings.length)
 						? hideIfPublic(
 								<Button
@@ -187,14 +200,13 @@ const DisplayedLadder = ({
 											}
 										});
 
-										if (ladder?.divisions && ladder.divisions.length) {
-											ladder.divisions[divisionNumber || 0].matches =
-												newPittings;
+										if (ladder?.divisions?.[source.index]) {
+											ladder.divisions[source.index].matches = newPittings;
 										}
 										if (ladder.numRounds > pittings.length) {
 											newPittings.push(
 												pittingService
-													.generateNextSwissRound(ladder, divisionNumber || 0)
+													.generateNextSwissRound(ladder, source.index)
 													.map(room => {
 														const scoresheetId = uuid();
 														scoreSheetService.addScoreSheet(
@@ -235,14 +247,18 @@ const DisplayedLadder = ({
 						: ""}
 				</Typography>
 				<LadderTable
-					divisionIdx={divisionNumber || 0}
+					divisionIdx={source.kind === "division" ? source.index : undefined}
 					hideIfPublic={hideIfPublic}
 					isSwiss={ladder.isSwiss()}
 					isSwissByPoints={ladder.ladderType === LadderStyle.SWISS_BY_POINTS}
 					ladderId={ladder.id}
-					matches={division.matches}
+					matches={matches}
 					pittings={pittings}
 					publicLadderId={ladder.publicId}
+					postPrelimRound={postPrelimRound?.name}
+					postPrelimRoundIndex={
+						source.kind === "postPrelim" ? source.index : undefined
+					}
 					roomEditStatus={roomEditStatus}
 					rooms={rooms}
 					roundScoreEditStatuses={roundScoreEditStatuses}

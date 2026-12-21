@@ -12,7 +12,10 @@ import Typography from "@mui/material/Typography";
 import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import ladderService, { useLadder } from "../services/ladderService";
 import { MatchesV2 } from "../types/Matches";
-import DisplayedLadder from "../components/DisplayLadder/DisplayedLadder";
+import DisplayedLadder, {
+	DisplayedLadderSource
+} from "../components/DisplayLadder/DisplayedLadder";
+import PostPrelimRoundDialog from "../components/PostPrelimRoundDialog";
 import { useViewContext } from "../contexts/ViewContext";
 // @ts-ignore
 import "./LadderDisplay.css";
@@ -37,6 +40,56 @@ const LadderDisplay = () => {
 
 	if (ladder) {
 		const message = ladder.displayedMessage();
+		const displayedSections: {
+			key: string;
+			name?: string;
+			source: DisplayedLadderSource;
+		}[] = [
+			...(ladder.divisions || []).map((division, index) => ({
+				key: `division-${index}`,
+				name: division.division,
+				source: { kind: "division" as const, index }
+			})),
+			...(ladder.postPrelimRounds || []).map((round, index) => ({
+				key: `post-prelim-${index}`,
+				name: round.name,
+				source: { kind: "postPrelim" as const, index }
+			}))
+		];
+		const updateSectionMatches = (
+			source: DisplayedLadderSource,
+			matches: MatchesV2
+		) => {
+			if (source.kind === "division") {
+				const division = ladder.divisions?.[source.index];
+				if (division) {
+					division.matches = matches;
+				}
+			} else {
+				const postPrelimRound = ladder.postPrelimRounds?.[source.index];
+				if (postPrelimRound) {
+					postPrelimRound.matches = matches[0] || [];
+				}
+			}
+			ladderService.editLadder(ladder);
+		};
+		const updateSectionRooms = (
+			source: DisplayedLadderSource,
+			rooms: string[]
+		) => {
+			if (source.kind === "division") {
+				const division = ladder.divisions?.[source.index];
+				if (division) {
+					division.rooms = rooms;
+				}
+			} else {
+				const postPrelimRound = ladder.postPrelimRounds?.[source.index];
+				if (postPrelimRound) {
+					postPrelimRound.rooms = rooms;
+				}
+			}
+			ladderService.editLadder(ladder);
+		};
 		return (
 			<Box component="section" sx={{ display: "grid", gap: 2 }}>
 				<Paper
@@ -55,7 +108,7 @@ const LadderDisplay = () => {
 							{ladder.name}
 						</Typography>
 						{ladderId ? (
-							""
+							<PostPrelimRoundDialog ladder={ladder} onSave={updateLadder} />
 						) : (
 							<FormControlLabel
 								className="hide-print"
@@ -116,28 +169,14 @@ const LadderDisplay = () => {
 					container
 					spacing={condensed ? 1.5 : 4}
 				>
-					{ladder?.divisions?.map((division, idx) => (
-						<Grid
-							key={division.division}
-							size={{ xs: 12, md: condensed ? 6 : 12 }}
-						>
+					{displayedSections.map(({ key, name, source }) => (
+						<Grid key={key} size={{ xs: 12, md: condensed ? 6 : 12 }}>
 							<DisplayedLadder
-								divisionNumber={idx}
-								key={division.division}
-								name={division.division}
+								source={source}
+								name={name}
 								ladder={ladder}
-								updateMatches={(matches: MatchesV2) => {
-									if (ladder?.divisions) {
-										ladder.divisions[idx].matches = matches;
-										ladderService.editLadder(ladder);
-									}
-								}}
-								updateRooms={(rooms: string[]) => {
-									if (ladder?.divisions) {
-										ladder.divisions[idx].rooms = rooms;
-										ladderService.editLadder(ladder);
-									}
-								}}
+								updateMatches={matches => updateSectionMatches(source, matches)}
+								updateRooms={rooms => updateSectionRooms(source, rooms)}
 								updateLadder={updateLadder}
 								hideIfPublic={hideIfPublic}
 							/>
@@ -148,21 +187,10 @@ const LadderDisplay = () => {
 		);
 	} else if (isLadderLoading) {
 		return (
-			<Skeleton variant="rounded">
-				<Box component="section" sx={{ display: "grid", gap: 2 }}>
-					<Paper
-						elevation={0}
-						sx={{ p: { xs: 3, md: 4 }, bgcolor: "background.paper" }}
-					>
-						<Stack
-							direction={{ xs: "column", sm: "row" }}
-							spacing={2}
-							sx={{ justifyContent: "space-between", alignItems: "flex-start" }}
-						>
-							<Typography variant="h2"></Typography>
-						</Stack>
-					</Paper>
-				</Box>
+			<Skeleton variant="rounded" width="100%" height={200}>
+				<Typography variant="h6"></Typography>
+				<Typography variant="body1"></Typography>
+				<Typography variant="body1"></Typography>
 			</Skeleton>
 		);
 	} else {

@@ -1,15 +1,15 @@
 import { DrawType, LadderStyle, drawTypes, ladderTypes } from "../constants";
-import Matches, { MatchesV2 } from "./Matches";
+import Matches, { MatchesV2, RoomV2 } from "./Matches";
 import Teams from "./Teams";
 
 export interface LadderTypeV2 {
 	id: string;
 	publicId?: string;
 	name: string;
-  message?: {
-    text: string;
-    showUntil: "ALWAYS" | "DRAW" | "IN_PROGRESS" | "DONE";
-  }
+	message?: {
+		text: string;
+		showUntil: "ALWAYS" | "DRAW" | "IN_PROGRESS" | "DONE";
+	};
 	divisions?: {
 		division?: string;
 		teams: Teams;
@@ -20,6 +20,11 @@ export interface LadderTypeV2 {
 	drawType: DrawType;
 	ladderType: LadderStyle;
 	numRounds: number;
+	postPrelimRounds?: {
+		name: string;
+		rooms?: string[];
+		matches: RoomV2[]; // Post-prelim rounds are expected to be a single set of matches, if there are multiple rounds post-prelims, you can create multiple objects
+	}[];
 }
 
 interface LadderType {
@@ -62,15 +67,20 @@ export interface Division {
 export class Ladder implements LadderTypeV2 {
 	public id: string;
 	public publicId?: string;
-  public message?: {
-    text: string;
-    showUntil: "ALWAYS" | "DRAW" | "IN_PROGRESS" | "DONE";
-  }
+	public message?: {
+		text: string;
+		showUntil: "ALWAYS" | "DRAW" | "IN_PROGRESS" | "DONE";
+	};
 	public name: string;
 	public divisions?: Division[];
 	public drawType: DrawType;
 	public ladderType: LadderStyle;
 	public numRounds: number;
+	public postPrelimRounds?: {
+		name: string;
+		rooms?: string[];
+		matches: RoomV2[];
+	}[];
 
 	constructor(ladder: LadderType | LadderTypeV2) {
 		this.id = ladder.id;
@@ -83,7 +93,8 @@ export class Ladder implements LadderTypeV2 {
 			this.drawType = ladder.drawType;
 			this.ladderType = ladder.ladderType;
 			this.numRounds = ladder.numRounds;
-      this.message = ladder.message;
+			this.message = ladder.message;
+			this.postPrelimRounds = ladder.postPrelimRounds;
 		} else {
 			this.drawType = drawTypes[ladder.draw] as DrawType;
 			this.ladderType = ladderTypes[ladder.type] as LadderStyle;
@@ -133,7 +144,9 @@ export class Ladder implements LadderTypeV2 {
 	calculateStatus(): LadderStatus {
 		if (
 			!this.divisions?.length ||
-			this.divisions.some(division => !division.teams || !Object.keys(division.teams).length)
+			this.divisions.some(
+				division => !division.teams || !Object.keys(division.teams).length
+			)
 		) {
 			return LadderStatus.CREATED;
 		}
@@ -195,33 +208,33 @@ export class Ladder implements LadderTypeV2 {
 		);
 	}
 
-  displayedMessage(): string | undefined {
-    if (!this.message) {
-      return undefined;
-    }
+	displayedMessage(): string | undefined {
+		if (!this.message) {
+			return undefined;
+		}
 
-    const status = this.calculateStatus();
-    if (this.message.showUntil === "ALWAYS") {
-      return this.message.text;
-    } else if (
-      this.message.showUntil === "DRAW" &&
-      LadderStatus.CREATED === status
-    ) {
-      return this.message.text;
-    } else if (
-      this.message.showUntil === "IN_PROGRESS" &&
-      [LadderStatus.CREATED, LadderStatus.DRAWN].includes(status)
-    ) {
-      return this.message.text;
-    } else if (
-      this.message.showUntil === "DONE" &&
-      status !== LadderStatus.DONE
-    ) {
-      return this.message.text;
-    }
+		const status = this.calculateStatus();
+		if (this.message.showUntil === "ALWAYS") {
+			return this.message.text;
+		} else if (
+			this.message.showUntil === "DRAW" &&
+			LadderStatus.CREATED === status
+		) {
+			return this.message.text;
+		} else if (
+			this.message.showUntil === "IN_PROGRESS" &&
+			[LadderStatus.CREATED, LadderStatus.DRAWN].includes(status)
+		) {
+			return this.message.text;
+		} else if (
+			this.message.showUntil === "DONE" &&
+			status !== LadderStatus.DONE
+		) {
+			return this.message.text;
+		}
 
-    return undefined;
-  }
+		return undefined;
+	}
 }
 
 export default LadderType;

@@ -105,9 +105,9 @@ const Scoreboard = (props: ScoreboardProps) => {
 				</Paper>
 			) : props.isLadderLoading ? (
 				<Skeleton variant="rounded">
-					<Paper>
-						<Typography variant="h6" sx={{ mb: 1.5 }}></Typography>
-					</Paper>
+					<Typography variant="h6" sx={{ mb: 1.5 }}></Typography>
+					<Typography variant="body1" sx={{ mb: 1.5 }}></Typography>
+					<Typography variant="body1" sx={{ mb: 1.5 }}></Typography>
 				</Skeleton>
 			) : (
 				<Typography color="text.secondary">

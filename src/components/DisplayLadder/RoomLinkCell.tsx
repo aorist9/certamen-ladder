@@ -11,21 +11,38 @@ import { Link } from "react-router-dom";
 import { BACKEND_URL } from "../../services/ladderService";
 
 const RoomLinkCell = ({
-	ladderId,
-	publicLadderId,
 	divisionIdx,
+	ladderId,
+	postPrelimRound,
+	postPrelimRoundIndex,
+	publicLadderId,
 	roomIdx,
 	scoreSheetIds
 }: {
 	ladderId?: string;
+	postPrelimRound?: string;
+	postPrelimRoundIndex?: number;
 	publicLadderId?: string;
-	divisionIdx: number;
+	divisionIdx?: number;
 	roomIdx: number;
 	scoreSheetIds: string[];
 }) => {
 	const [isLoading, setIsLoading] = useState(false);
 	const [isError, setIsError] = useState(false);
 	const [email, setEmail] = useState("");
+	const roomLinkParams = new URLSearchParams(
+		ladderId ? { ladder: ladderId } : { publicId: publicLadderId || "" }
+	);
+	if (divisionIdx !== undefined) {
+		roomLinkParams.set("division", String(divisionIdx));
+	} else if (postPrelimRound && postPrelimRoundIndex !== undefined) {
+		roomLinkParams.set("roundName", postPrelimRound);
+		roomLinkParams.set("roundIndex", String(postPrelimRoundIndex));
+	}
+	roomLinkParams.set("room", String(roomIdx));
+	const roomLinkQuery = roomLinkParams.toString();
+	const roomLink = `/ladder-row?${roomLinkQuery}`;
+	const roomLinkUrl = `${process.env.NODE_ENV === "production" ? "https://aorist9.github.io/certamen-ladder" : "http://localhost:3030"}/#/ladder-row?${roomLinkQuery}`;
 
 	const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
@@ -40,7 +57,7 @@ const RoomLinkCell = ({
 					body: JSON.stringify({
 						email,
 						ladderId,
-						roomLink: `${process.env.NODE_ENV === "production" ? "https://aorist9.github.io/certamen-ladder" : "http://localhost:3030"}/#/ladder-row?publicLadderId=${publicLadderId}&division=${divisionIdx}&room=${roomIdx}`,
+						roomLink: roomLinkUrl,
 						scoreSheets: scoreSheetIds.map((id, idx) => ({
 							id,
 							round: `Round ${idx + 1}`
@@ -65,11 +82,7 @@ const RoomLinkCell = ({
 	return (
 		<TableCell className="hide-print">
 			<Stack spacing={1.5} sx={{ minWidth: 280 }}>
-				<MuiLink
-					component={Link}
-					to={`/ladder-row?${ladderId ? `ladder=${ladderId}` : `publicId=${publicLadderId}`}&division=${divisionIdx}&room=${roomIdx}`}
-					underline="hover"
-				>
+				<MuiLink component={Link} to={roomLink} underline="hover">
 					Page with just this room's rounds
 				</MuiLink>
 				{ladderId &&
