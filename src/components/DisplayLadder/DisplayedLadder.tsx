@@ -13,7 +13,7 @@ import ladderService from "../../services/ladderService";
 import { useFeatureFlags } from "../../contexts/featureFlagsContext";
 import addSwissPoints, { addSwissByPointsPoints } from "./addSwissPoints";
 import UseScoreSheetsButton from "./UseScoreSheetsButton";
-import { RoundStatus } from "../../types/Round";
+import { LETTERS, RoundStatus } from "../../types/Round";
 
 type DisplayedLadderProps = {
 	source: DisplayedLadderSource;
@@ -132,9 +132,10 @@ const DisplayedLadder = ({
 											const scoresheetId = uuid();
 											scoreSheetService.addScoreSheet({
 												id: scoresheetId,
-												teams: room.teams.map(team => ({
+												teams: room.teams.map((team, idx) => ({
 													name: team.team,
-													players: Array(4).fill("")
+													players: Array(4).fill(""),
+													letter: LETTERS[idx]
 												})),
 												questions: EMPTY_QUESTIONS,
 												status: RoundStatus.NOT_STARTED
@@ -152,9 +153,10 @@ const DisplayedLadder = ({
 												scoreSheetService.addScoreSheet(
 													{
 														id: scoresheetId,
-														teams: room.teams.map(team => ({
+														teams: room.teams.map((team, idx) => ({
 															name: team.team,
-															players: Array(4).fill("")
+															players: Array(4).fill(""),
+															letter: LETTERS[idx]
 														})),
 														questions: EMPTY_QUESTIONS,
 														status: RoundStatus.NOT_STARTED
@@ -212,9 +214,10 @@ const DisplayedLadder = ({
 														scoreSheetService.addScoreSheet(
 															{
 																id: scoresheetId,
-																teams: room.map(team => ({
+																teams: room.map((team, idx) => ({
 																	name: team,
-																	players: Array(4).fill("")
+																	players: Array(4).fill(""),
+																	letter: LETTERS[idx]
 																})),
 																questions: EMPTY_QUESTIONS,
 																status: RoundStatus.NOT_STARTED
