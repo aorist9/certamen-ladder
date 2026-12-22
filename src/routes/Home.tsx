@@ -88,7 +88,7 @@ const Home = () => {
 							so the score updates automatically on the ladder and scoreboard
 							pages.
 						</Typography>
-						<Typography color="text.secondary">
+						<Typography color="text.secondary" sx={{ mt: 1 }}>
 							With this addition, you can now run an entire tournament with this
 							app.{" "}
 							<Link href="https://docs.google.com/document/d/1qnKnH72sk8liZJi7lROz1shCi0-MlCP0RD1ZS4HLhjA/edit?usp=drive_link">
